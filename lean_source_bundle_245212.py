@@ -81,7 +81,9 @@ def cache_setup(path):
 
 
 def cached_object(path, key):
-    with closing(sqlite3.connect(path, timeout=60)) as db:
+    # An additional cache may belong to a still-running replay. Never write
+    # into that job's database or create a new database on a mistyped path.
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True, timeout=60)) as db:
         row = db.execute('SELECT hash,object FROM modules WHERE id=?', (key,)).fetchone()
     if row and digest(row[1]) == row[0]:
         return row[1]
@@ -94,12 +96,20 @@ def cache_object(path, key, data):
         db.commit()
 
 
-def replay(workers, source=HERE, cache=None, scratch=None):
+def replay(workers, source=HERE, cache=None, scratch=None, read_cache=None, previous=None):
     manifest = json.loads((source/MANIFEST).read_bytes())
     pin = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     if pin != PIN or pin != manifest['pin']:
         raise ValueError(f"run from the pinned formal-conjectures checkout: {manifest['pin']}")
     flags = ['-j','1','-DElab.async=false']
+    if read_cache and not cache:
+        raise ValueError('--read-cache needs a task-owned --cache for newly built objects')
+    if not previous:
+        previous_modules = set()
+    else:
+        with tarfile.open(previous) as old:
+            manifest_entry, = [e for e in old if e.name.endswith('/'+MANIFEST)]
+            previous_modules = set(json.load(old.extractfile(manifest_entry))['modules'])
     if cache:
         cache_setup(cache)
         compiler = subprocess.check_output(['lean','--version'],text=True).strip()
@@ -124,6 +134,8 @@ def replay(workers, source=HERE, cache=None, scratch=None):
             start = time.monotonic()
             obj = dest/(module+'.olean')
             restored = cached_object(cache,key) if cache else None
+            if restored is None and read_cache:
+                restored = cached_object(read_cache,key)
             if restored is None:
                 result = subprocess.run(['lean',*flags,'-R',str(dest),'-o',str(obj),str(dest/(module+'.lean'))],
                         env=env,capture_output=True,text=True)
@@ -146,7 +158,10 @@ def replay(workers, source=HERE, cache=None, scratch=None):
         reused = 0
         with ThreadPoolExecutor(max_workers=workers) as pool:
             while graph or running:
-                ready = sorted(m for m,deps in graph.items() if deps<=checked)
+                # If a previous archive is still being checked, work on its
+                # disjoint extensions first instead of duplicating CPU work.
+                ready = sorted((m for m,deps in graph.items() if deps<=checked),
+                               key=lambda m:(m in previous_modules,m))
                 for module in ready[:workers-len(running)]:
                     if cache:
                         inputs = [environment,module,manifest['modules'][module],
@@ -179,6 +194,8 @@ def main():
     parser.add_argument('--theorem')
     parser.add_argument('--sources',type=Path,nargs='+')
     parser.add_argument('--cache',type=Path,help='optional trusted local SQLite cache; omit for a cold replay')
+    parser.add_argument('--read-cache',type=Path,help='also reuse checked outputs from another live replay database, read only')
+    parser.add_argument('--previous',type=Path,help='schedule modules outside this earlier archive first; every module is still verified')
     mode.add_argument('--from-dir',type=Path,help='extracted archive containing the proof manifest')
     parser.add_argument('--scratch',type=Path,help='existing task-owned directory for temporary sources and objects')
     args = parser.parse_args()
@@ -196,9 +213,9 @@ def main():
             manifests = list(Path(tmp).glob('*/'+MANIFEST))
             if len(manifests) != 1:
                 raise ValueError('expected exactly one proof manifest')
-            replay(args.workers,manifests[0].parent,args.cache,args.scratch)
+            replay(args.workers,manifests[0].parent,args.cache,args.scratch,args.read_cache,args.previous)
     else:
-        replay(args.workers,args.from_dir or HERE,args.cache,args.scratch)
+        replay(args.workers,args.from_dir or HERE,args.cache,args.scratch,args.read_cache,args.previous)
 
 
 if __name__=='__main__':

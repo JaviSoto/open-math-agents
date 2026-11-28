@@ -1,14 +1,37 @@
-# What remains of the three-odd-prime case of A245212
+# Location of a three-odd-prime exception to A245212
 
-Let \(n\) be a positive integer with exactly three **distinct odd prime divisors**. If it satisfies \(W(n)+\sigma(n)=2n\tau(n)\), then:
+Suppose a positive integer $n$ has three distinct odd prime factors
+and satisfies $W(n)+\sigma(n)=2n\tau(n)$, with
+$W(n)=\sum_{d\mid n}d\tau(d)$. Then $64\mid n$ and neither 3 nor 5
+divides $n$. If 7 divides $n$, its exponent is between 81 and 127,
+inclusive, and the exponent of 2 is exactly 6. Conversely, if the
+exponent of 2 is 6, then 7 divides $n$.
 
-* \(32\mid n\), and neither 3 nor 5 divides \(n\).
-* If \(7\mid n\), the power of two in \(n\) is exactly **32 or 64**. In particular no multiple of 896 with exactly three distinct odd prime divisors can solve the equation.
+If 7 does not divide $n$, all three odd primes are at least 11. The
+order-six characterization excludes $v_2(n)=6$; the
+[order-seven exclusion](rank-three-one-twenty-eight-large-245212.md)
+then gives $256\mid n$. The independent
+[order-eight exclusion](rank-three-two-fifty-six-large-245212.md)
+strengthens this to $512\mid n$.
 
-The prime bases and exponents are otherwise unrestricted. These conditions narrow the [finite but impractically large rank-three search](three-odd-absolute-245212.md). They do not exclude every rank-three integer.
+If 11 is absent too, all three odd primes are at least 13. The
+[order-nine exclusion](rank-three-order-nine-245212.md) then gives
+$1024\mid n$.
 
-For the first assertion, the [multiple-of-five theorem](rank-three-five-complete-245212.md) and the multiple-of-three theorem leave three primes at least seven. At dyadic exponent four, the Euler bound reduces the possible first two primes to seven pairs. Two pairs allow the last prime to be arbitrarily large; the others have 298 possible triples in total. Each of those cases was eliminated with the exponents unrestricted. The [dyadic-exponent-four proof](rank-three-sixteen-large-245212.md) documents the finite and infinite families separately. Results at dyadic exponents zero through three finish the argument.
+The imports below coexist in the pinned Lean build. The numerical
+proofs use separate internal namespaces and expose only the
+original-input exclusions at the module boundary.
 
-For the second assertion, if \(k=\nu_2(n)\ge7\) and \(7^a\parallel n\), the normalized weight of \(2^k7^a\) gives only fifteen candidate pairs: at \(k=7\) the exponent \(a\) is at most 6; at 8 it is at most 3; at 9 it is at most 2; at 10 through 13 it is 1. All larger \(k\) are impossible. For each candidate the middle prime has an explicit upper bound; the last prime and both remaining exponents are covered without assuming upper limits on the input.
+| Module | What it uses |
+| --- | --- |
+| `RankThreeLocation256Join245212` | `RankThreeSevenIff245212`, `RankThreeSevenRange80_245212` |
+| `RankThreeLocation256_245212` | The preceding module and `RankThreeCompatibleSeven245212` |
+| `RankThreeLocation512_245212` | The 256 result and `RankThreeCompatibleEight245212` |
+| `RankThreeLocation1024_245212` | The 512 result and `RankThreeCompatibleNine245212` |
 
-The [original-input theorem](RankThreeLocation245212.lean) is `OMA.RankThreeLocation245212.original`. The [entire source archive](rank-three-location-245212.tar.gz) includes all 1,325 modules, hashes, and a from-source replay command for the pinned Formal Conjectures revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Compile the standalone [dyadic order four proof](RankThreeSixteenLargeResearch245212.lean) separately with `lake env lean /path/to/RankThreeSixteenLargeResearch245212.lean`.
+The final theorem in each of the final three modules is `original`, in
+the namespace obtained by prefixing the module name with `OMA.`. Its
+inputs are positivity, the cardinality of `n.primeFactors.erase 2`,
+and the actual upstream equality `OeisA245212.a n = (σ 1 n : ℤ)`.
+It does not assume that all integers above an experimental cutoff have
+been tested.
