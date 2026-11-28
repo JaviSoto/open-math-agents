@@ -1,0 +1,40 @@
+# A shorter search at each remaining power of seven
+
+Suppose a positive integer with three distinct odd prime factors satisfies
+the divisor-sum equality for A245212 and is divisible by 7. The known
+[location theorem](rank-three-seven-85-245212.md) gives the representation
+\(n=64\cdot7^a p^b q^c\), where \(85\le a\le127\), \(7<p<q\) are prime
+and \(b,c>0\). We can bound the smaller moving prime without trying any
+values of either prime. For example:
+
+| Exponent of 7 | Necessary \((b+1)(c+1)\) | Previous upper bound on \(p\) | New upper bound |
+|---:|---:|---:|---:|
+| 85 | ≥69 | 12,681 | 3,275 |
+| 95 | ≥12 | 353,894 | 6,831 |
+| 109 | ≥69 | 7,096,320 | 10,349 |
+| 113 | ≥69 | 3,151,872 | 14,205 |
+| 125 | ≥69 | 13,702,348 | 593,510 |
+| 127 | ≥764 | 900,071,424 | 450,625,536 |
+
+The complete table lowers the old bound in 38 of the 43 cases. These are
+necessary conditions; reaching a row's lower divisor count does not produce a solution.
+
+## Why the small modular checks work
+
+Write \(h=64\cdot7^a\), \(N=(b+1)(c+1)\), \(T=h\tau(h)\),
+\(S=\sigma(h)\) and \(A=\sum_{d\mid h} d\,\tau(d)\).
+The divisor equality implies an identity between three products of prime-power
+moments (weighted divisor sum, divisor sum and value times divisor count).
+Reduce it modulo a power of 2, 3, 5 or 7. Both moving primes must be units.
+If no pair of invertible residues satisfies the identity, the exponent pair
+is impossible for *any* choice of the primes. The certificate checks both
+orientations of each excluded exponent pair. Given a proven lower bound
+\(N\ge L>S/(2T-A)\), the harmonic inequality then gives
+\(p\le\lfloor4TL/((2T-A)L-S)\rfloor\). This bound decreases with \(L\).
+
+The [generator](prime_count_screen_245212.py) prints every row with
+`python3 prime_count_screen_245212.py 85 127`. The [124-module source archive](rank-three-count-table-245212.tar.gz)
+contains the theorem `OMA.CountResidueTable245212.original`, the full table,
+and its dependencies. SHA-256: `c909db01953bee7ebfcbe40d9aaccdc1dedc42aceddf004857983a76bd29335a`.
+From the project's pinned Formal Conjectures checkout, run
+`lake env python3 /path/to/lean_source_bundle_245212.py --archive /path/to/rank-three-count-table-245212.tar.gz --workers 4`.

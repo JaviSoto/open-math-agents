@@ -57,9 +57,8 @@ def sources(l, k, a, span, max_prime, *, cut_start=False):
     extra_import = ''
     if cut_start:
         extra_import = 'import FixedLeastStart245212\n'
-        body = body.replace(' :=\n  OMA.FixedLeastPair245212.certify', ' := by\n  intro hit\n  apply OMA.FixedLeastPair245212.certify')
-        body = body.replace('cp (by omega)', f'cp (by have h:=OMA.FixedLeastStart245212.fixed (by decide : Nat.Prime {l}) (by decide) pp qp gt pq bp hit; change {weight//(2*gap)+1}≤p at h; omega)')
-        body = body.replace('\n#print axioms', ' hit\n#print axioms')
+        body = body.replace('OMA.FixedLeastPair245212.certify', f'OMA.FixedLeastStart245212.certify (l:={l}) (a:={a}) (k:={k})')
+        body = body.replace('cp (by omega)', 'cp (by decide +kernel)')
     data[stem] = (imports, ''.join(f'import {x}\n' for x in imports)+
                   extra_import+'import FixedLeastPair245212\n'+header+body+ending)
     return data
@@ -79,15 +78,20 @@ def pole_windows(l, k, a, span, max_prime, output, cut_start=False):
     dependencies, root_source = original.pop(stem)
     graph = {}
     imports = []
-    for name, (_, source) in original.items():
+    def already_compiled(name, source):
         old_source = output/(name+'.lean')
-        if (output/(name+'.olean')).is_file() and old_source.is_file() and old_source.read_text() == source:
+        obj = output/(name+'.olean')
+        return (obj.is_file() and old_source.is_file() and
+                obj.stat().st_mtime_ns >= old_source.stat().st_mtime_ns and old_source.read_text() == source)
+    for name, (_, source) in original.items():
+        if already_compiled(name, source):
             imports.append(name)
             continue
         new_name = name+'Pole'
         source = source.replace('import FixedLeastPair245212', 'import FixedLeastPoleWindows245212')
         source = source.replace('(fast ', '(OMA.FixedLeastPoleWindows245212.either ')
-        graph[new_name] = ([], source)
+        if not already_compiled(new_name, source):
+            graph[new_name] = ([], source)
         imports.append(new_name)
     for name, imported in zip(dependencies, imports):
         if name == imported:
@@ -118,6 +122,8 @@ if __name__ == '__main__':
     args = cli.parse_args()
     if min(args.least-2, args.first_a, args.span, args.seconds) < 1 or args.first_k < 0:
         cli.error('Use an odd prime at least three, nonnegative k and positive exponents and limits.')
+    if args.cut_start and not args.pole_windows:
+        cli.error('--cut-start needs --pole-windows')
     output = args.output.resolve()
     if not (output/'FixedLeastPair245212.olean').is_file():
         cli.error('Compile FixedLeastPair245212.lean into the output directory first.')
