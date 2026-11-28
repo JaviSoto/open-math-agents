@@ -6,7 +6,7 @@ prime factors and $v_2(n)=9$ satisfies it. Thus, if a positive integer
 with three distinct odd prime factors satisfies the equality, then either
 $7\mid n$ and $v_2(n)=6$, or $7\nmid n$ and $1024\mid n$.
 
-The earlier [order-nine proof](rank-three-nine-portable-245212.md) reduces
+The earlier [order-nine proof](rank-three-nine-97-checkpoint.md) reduces
 the first assertion to $n=512\cdot11^a101^br^c$ with $r>101$ prime and
 $a,b,c>0$. This remaining support is treated here. The estimates below
 apply to arbitrarily large primes and exponents.
