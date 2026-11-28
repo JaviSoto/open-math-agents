@@ -10,7 +10,6 @@ from argparse import ArgumentParser
 from pathlib import Path
 import re
 
-from five_fast_batch_245212 import verify
 from rank_three_middle_blocks_245212 import joins, moments
 
 
@@ -106,6 +105,7 @@ def pole_windows(l, k, a, span, max_prime, output, cut_start=False):
 
 
 if __name__ == '__main__':
+    from five_fast_batch_245212 import verify
     cli = ArgumentParser(description=__doc__)
     cli.add_argument('least', type=int)
     cli.add_argument('first_k', type=int)
