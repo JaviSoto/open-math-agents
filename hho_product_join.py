@@ -14,12 +14,15 @@ import subprocess
 import tarfile
 from tempfile import TemporaryFile
 from cofactor_indices_mestrovic import DIGEST
-from three_factor_power_search import probe
+from three_factor_power_search import probe, rows
 
 
-def search(binary, small, cases, chunks, first=1):
+def search(binary, small, cases, chunks, first=1, prime_rows=False):
     with TemporaryFile(mode="w+b") as results:
-        with subprocess.Popen([str(binary.resolve()),str(small),*map(str,cases),"--from",str(first)],
+        command=[str(binary.resolve()),str(small),*map(str,cases),"--from",str(first)]
+        if prime_rows:
+            command.append("--prime-rows")
+        with subprocess.Popen(command,
                               stdin=subprocess.PIPE,stdout=results) as child:
             with closing(child.stdin):
                 for chunk in chunks:
@@ -65,16 +68,21 @@ if __name__=="__main__":
                         help="skip least prime factors below this value; 1 includes semiprimes")
     parser.add_argument("--cases",type=int,nargs="+",choices=[12,15,16],default=[12,15])
     parser.add_argument("--control-limit",type=int,default=1700000)
+    parser.add_argument("--prime-rows",action="store_true",help="only list primes having the specified Bernoulli index; no product join or table in memory")
     args=parser.parse_args()
     if args.control:
-        actual=search(args.binary,args.smallest,args.cases,control(args.control,args.control_limit),args.from_smallest)
-        expected={(c,p,q,r) for c,_,p,q,r in probe(args.control,args.control_limit,args.smallest,args.cases)
-                  if p>=args.from_smallest}
+        actual=search(args.binary,args.smallest,args.cases,control(args.control,args.control_limit),args.from_smallest,args.prime_rows)
+        if args.prime_rows:
+            expected={(c,1,1,p) for p,k in rows(args.control,args.control_limit) for c in args.cases
+                      if (k if c==12 else 2*k)==p-(1 if c==16 else 3)}
+        else:
+            expected={(c,p,q,r) for c,_,p,q,r in probe(args.control,args.control_limit,args.smallest,args.cases)
+                      if p>=args.from_smallest}
         if actual!=expected:
             raise ValueError(f"join disagrees with Python: {actual ^ expected}")
         print(f"Control agreed on {len(actual)} candidates",flush=True)
     else:
-        actual=search(args.binary,args.smallest,args.cases,primary(args.archive),args.from_smallest)
+        actual=search(args.binary,args.smallest,args.cases,primary(args.archive),args.from_smallest,args.prime_rows)
         print("Full uncompressed HHO digest verified:",DIGEST,flush=True)
     for c,p,q,r in sorted(actual):
         print(c,p*q*r,p,q,r,flush=True)

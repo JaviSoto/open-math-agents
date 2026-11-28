@@ -81,8 +81,10 @@ void probe(unsigned c, unsigned r, unsigned k, const std::vector<SmallPrime>& sm
 int main(int argc, char** argv) {
     if (argc<3) throw std::invalid_argument("usage: irregular_product_join smallest conjecture...");
     unsigned smallest = std::stoul(argv[1]), first = 1;
+    bool primeRowsOnly = false;
     std::vector<unsigned> cases;
     for (int i=2;i<argc;++i) {
+        if (std::string(argv[i])=="--prime-rows") { primeRowsOnly=true; continue; }
         if (std::string(argv[i])=="--from" && i+1<argc) {
             first=std::stoul(argv[++i]); continue;
         }
@@ -115,6 +117,13 @@ int main(int argc, char** argv) {
         if (numbers.size()==1) continue;
         rows.assign(numbers.begin()+1,numbers.end());
         if (!std::is_sorted(rows.begin(),rows.end())) throw std::runtime_error("unsorted indices");
+        if (primeRowsOnly) {
+            for (unsigned k : rows) for (unsigned c : cases) {
+                bool match = c==12 ? k+3==r : 2ULL*k+(c==15 ? 3 : 1)==r;
+                if (match) std::cout << c << " 1 1 " << r << '\n';
+            }
+            continue;
+        }
         table.insert(r,rows);
         if (first<=r && r<=smallest) smalls.emplace_back(r,rows);
         for (unsigned k : rows) for (unsigned c : cases) probe(c,r,k,smalls,table);
