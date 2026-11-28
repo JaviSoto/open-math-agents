@@ -38,3 +38,11 @@ contains the theorem `OMA.CountResidueTable245212.original`, the full table,
 and its dependencies. SHA-256: `c909db01953bee7ebfcbe40d9aaccdc1dedc42aceddf004857983a76bd29335a`.
 From the project's pinned Formal Conjectures checkout, run
 `lake env python3 /path/to/lean_source_bundle_245212.py --archive /path/to/rank-three-count-table-245212.tar.gz --workers 4`.
+
+The [original-input theorem](RankThreeSevenCounts245212.lean) recovers the
+three odd primes from an arbitrary positive solution divisible by seven.
+It bounds the middle prime by its specific table entry and hence by
+450,625,536 across all cases; if seven's exponent is odd, at least one of
+the [other two exponents is 6 modulo 8](rank-three-seven-exponent-classes-245212.md).
+Its [full dependency archive](rank-three-seven-counts-245212.tar.gz) has
+2,966 modules and SHA-256 `0edf7b228d869ae6dfaef84ae9cc11ac755eb4ebe264ab8bc6b12b3aedd76b00`.
