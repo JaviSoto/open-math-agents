@@ -158,6 +158,53 @@ end OMA.{prefix}
 '''
     (folder/(prefix+'.lean')).write_text(root)
 
+def direct_windows(a,first,folder,span):
+    """Generate compact low-side rows using direct recovery of the last prime."""
+    _,length,_,last,_=screen(a)
+    A,S,T=coefficients(7,6,a)
+    if not max(7,a+1,2*T//(2*T-A))<first<=last:
+        raise ValueError('The direct checker only covers primes beyond the low-side pole')
+    prefix=f'CountDirectA{a}From{first}'
+    imports=[]
+    leaves=[]
+    for lo in range(first,last+1,span):
+        hi=min(last,lo+span-1)
+        module=f'{prefix}S{lo}'
+        imports.append(f'import {module}')
+        leaves.append(f'OMA.{module}.ok')
+        (folder/f'{module}.lean').write_text(f'''import CountWindowDirect245212
+
+/-! Bounded exponent pairs for primes in [{lo},{hi}]. -/
+namespace OMA.{module}
+open OMA.CountWindowDirect245212 OMA.CofactorEulerPair245212
+set_option maxHeartbeats 0
+set_option maxRecDepth 200000
+theorem ok : every {lo} {hi} (fun p => scan {64*7**a} {A} {S} {T} {length} p {str(a%2==1).lower()})=true := by
+  decide +kernel
+end OMA.{module}
+''')
+    module=f'CountResidueA{a}'+('Fast' if a==127 else '')
+    (folder/f'{prefix}.lean').write_text('\n'.join(imports)+f'''
+import {module}
+
+/-! Exclude the remaining low-side primes at a fixed exponent of seven. -/
+namespace OMA.{prefix}
+open OMA.CountWindowDirect245212
+open OMA.RankThreeMiddle245212 (joinEvery)
+open scoped ArithmeticFunction.sigma
+open private OMA.CofactorEulerPair245212.checked from CofactorEulerDecision245212
+set_option maxHeartbeats 0
+set_option maxRecDepth 200000
+theorem original {{p q b c:ℕ}} (pp:p.Prime) (qp:q.Prime) (gt:7<p) (pq:p<q) (bp:0<b) (cp:0<c)
+    (lo:{first}≤p) (hit:OeisA245212.a (2^6*7^{a}*p^b*q^c)=(σ 1 (2^6*7^{a}*p^b*q^c):ℤ)) : False := by
+  obtain ⟨count,upper⟩:=OMA.{module}.bound pp qp gt pq bp cp hit
+  have window := OMA.CofactorEulerPair245212.checked {joins(leaves)} lo upper
+  exact sound pp qp gt pq bp cp (mass_not_dvd qp (gt.trans pq) (by omega : {a}+1<q))
+    window hit count
+#print axioms original
+end OMA.{prefix}
+''')
+
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
@@ -165,17 +212,24 @@ if __name__=='__main__':
     parser.add_argument('--lean-dir',type=Path,help='write one replayable Lean module per exponent')
     parser.add_argument('--window-dir',type=Path,help='write the shorter direct prime scan using the checked bounds')
     parser.add_argument('--prefix-through',type=int,help='use already checked windows through this inclusive endpoint to prove a lower bound')
+    parser.add_argument('--direct-from',type=int,help='with --window-dir, use direct last-prime recovery after this inclusive start')
+    parser.add_argument('--span',type=int,default=25,help='size of each direct window')
     parser.add_argument('--table-dir',type=Path,help='write the combined theorem and the optimized final coverage check')
     args=parser.parse_args()
     if args.prefix_through is not None and not args.window_dir:
         parser.error('--prefix-through needs --window-dir')
+    if args.direct_from is not None and (not args.window_dir or args.prefix_through is not None or args.span<1):
+        parser.error('--direct-from needs --window-dir, a positive span and no --prefix-through')
     for a in range(args.first,args.last+1):
         start,n,before,after,proof=screen(a)
         print(a,start,n,before,after,len(proof),flush=True)
         if args.lean_dir:
             (args.lean_dir/f'CountResidueA{a}.lean').write_text(lean_module(a))
         if args.window_dir:
-            prime_windows(a,args.window_dir,args.prefix_through)
+            if args.direct_from is None:
+                prime_windows(a,args.window_dir,args.prefix_through)
+            else:
+                direct_windows(a,args.direct_from,args.window_dir,args.span)
     if args.table_dir:
         if args.first<=127<=args.last:
             (args.table_dir/'CountResidueA127Fast.lean').write_text(lean_module(127,short=True))
