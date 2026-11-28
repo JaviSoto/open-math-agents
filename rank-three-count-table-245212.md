@@ -46,3 +46,12 @@ It bounds the middle prime by its specific table entry and hence by
 the [other two exponents is 6 modulo 8](rank-three-seven-exponent-classes-245212.md).
 Its [full dependency archive](rank-three-seven-counts-245212.tar.gz) has
 2,966 modules and SHA-256 `0edf7b228d869ae6dfaef84ae9cc11ac755eb4ebe264ab8bc6b12b3aedd76b00`.
+
+At \(a=85\) the [shorter direct prime scan](rank-three-seven-prefix85-245212.tar.gz)
+also excludes every prime through 2,275. Thus the middle prime is in
+**[2,276, 3,275]** at this exponent, with \(b,c\) and the largest prime
+still unrestricted. The 114-module archive contains the checked theorem
+`OMA.CountWindowA85Through2275.original` (SHA-256
+`a407fd24acb4a3409b2f8b869d0c2e078c524d8dcdf1daa9fd59473a83acafbc`).
+After generating the full windows with `--window-dir`, use
+`--window-dir DIR --prefix-through 2275` to link only the finished prefix.

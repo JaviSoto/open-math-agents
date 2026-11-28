@@ -99,7 +99,7 @@ theorem original {{a b c p q:ℕ}} (lo:{first}≤a) (hi:a≤{last})
 end OMA.CountResidueTable245212
 '''
 
-def prime_windows(a,folder):
+def prime_windows(a,folder,through=None):
     """Use the improved bound to check only primes that can still occur."""
     _,_,_,upper,_=screen(a)
     A,S,T=coefficients(7,6,a)
@@ -111,6 +111,10 @@ def prime_windows(a,folder):
     while lo<=upper:
         span=16 if abs(lo-A//(2*T-A))<200 else 125
         hi=min(upper,lo+span-1)
+        if through is not None and hi>through:
+            if lo!=through+1:
+                raise ValueError(f'{through} is not the end of a generated interval')
+            break
         mod=prefix+f'S{lo}'
         expr=f'OMA.FixedLeastPoleWindows245212.either {64*7**a} {A} {S} {T} {max(7,a+1)}'
         leaf=f'OMA.{mod}.block'
@@ -121,10 +125,21 @@ set_option maxRecDepth 200000
 theorem block : OMA.CofactorEulerPair245212.every {lo} {hi} ({expr})=true := by decide +kernel
 end OMA.{mod}
 '''
-        (folder/(mod+'.lean')).write_text(data)
+        if through is None:
+            (folder/(mod+'.lean')).write_text(data)
         imports.append('import '+mod)
         leaves.append(leaf)
         lo=hi+1
+    if through is None:
+        statement=f'OeisA245212.a (2^6*7^{a}*p^b*q^c)≠(σ 1 (2^6*7^{a}*p^b*q^c):ℤ) := by\n  intro hit'
+        upper_proof=f'have upper:=(OMA.CountResidueA{a}.bound pp qp gt pq bp cp hit).2'
+    else:
+        if not leaves or through>=upper:
+            raise ValueError('The prefix must be a nonempty proper subset of the full scan')
+        prefix+=f'Through{through}'
+        statement=f'OeisA245212.a (2^6*7^{a}*p^b*q^c)=(σ 1 (2^6*7^{a}*p^b*q^c):ℤ) → {through+1}≤p := by\n  intro hit\n  by_contra! small'
+        upper=through
+        upper_proof=f'have upper:p≤{through}:=by omega'
     root='\n'.join(imports)+f'''
 import CountResidueA{a}
 namespace OMA.{prefix}
@@ -133,10 +148,9 @@ open scoped ArithmeticFunction.sigma
 set_option maxHeartbeats 0
 set_option maxRecDepth 200000
 theorem original {{p q b c:ℕ}} (pp:p.Prime) (qp:q.Prime) (gt:7<p) (pq:p<q) (bp:0<b) (cp:0<c) :
-    OeisA245212.a (2^6*7^{a}*p^b*q^c)≠(σ 1 (2^6*7^{a}*p^b*q^c):ℤ) := by
-  intro hit
+    {statement}
   have lower:=OMA.FixedLeastStart245212.fixed (k:=6) (a:={a}) (by decide : Nat.Prime 7) (by decide) pp qp gt pq bp hit
-  have upper:=(OMA.CountResidueA{a}.bound pp qp gt pq bp cp hit).2
+  {upper_proof}
   exact OMA.CountResidueWindow245212.certify (L:={lower}) (U:={upper}) (M:={max(7,a+1)}) (by decide) (by decide) pp qp gt pq bp cp
     ((by decide +kernel : {lower}≤_).trans lower) upper (by decide +kernel) {joins(leaves)} hit
 #print axioms original
@@ -150,15 +164,18 @@ if __name__=='__main__':
     parser.add_argument('first',type=int);parser.add_argument('last',type=int)
     parser.add_argument('--lean-dir',type=Path,help='write one replayable Lean module per exponent')
     parser.add_argument('--window-dir',type=Path,help='write the shorter direct prime scan using the checked bounds')
+    parser.add_argument('--prefix-through',type=int,help='use already checked windows through this inclusive endpoint to prove a lower bound')
     parser.add_argument('--table-dir',type=Path,help='write the combined theorem and the optimized final coverage check')
     args=parser.parse_args()
+    if args.prefix_through is not None and not args.window_dir:
+        parser.error('--prefix-through needs --window-dir')
     for a in range(args.first,args.last+1):
         start,n,before,after,proof=screen(a)
         print(a,start,n,before,after,len(proof),flush=True)
         if args.lean_dir:
             (args.lean_dir/f'CountResidueA{a}.lean').write_text(lean_module(a))
         if args.window_dir:
-            prime_windows(a,args.window_dir)
+            prime_windows(a,args.window_dir,args.prefix_through)
     if args.table_dir:
         if args.first<=127<=args.last:
             (args.table_dir/'CountResidueA127Fast.lean').write_text(lean_module(127,short=True))
