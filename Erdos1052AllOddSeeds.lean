@@ -102,6 +102,46 @@ private theorem seed_cannot_be_child {a p q : ℕ} {P : Finset ℕ} (ok : Balanc
   exact Nat.mul_dvd_mul (dvd_mul_of_dvd_left seed 244)
     (link.trans (Finset.dvd_prod_of_mem (fun r=>r+1) pm))
 
+private theorem distinct_targets {a x y b c : ℕ} {P : Finset ℕ} (ok : Balance a P)
+    (xm : x∈P) (ym : y∈P) (distinct : x≠y)
+    (xs : x∣2^a+1) (ys : y∣2^a+1) (bm : b∈P)
+    (xb : b=x ∨ b∣x+1) (yc : c=y ∨ c∣y+1) : b≠c := by
+  rintro rfl
+  obtain ⟨bp,bl⟩ := ok.prime b bm
+  rcases xb with eq|left <;> rcases yc with same|right
+  · exact distinct (eq.symm.trans same)
+  · exact seed_cannot_be_child ok ym bp bl (eq.symm ▸ xs) right
+  · exact seed_cannot_be_child ok xm bp bl (same.symm ▸ ys) left
+  · exact duplicate ok xm ym distinct bp bl left right
+
+/-- Every exceptional seed needs its own three-adic place, regardless of
+whether it uses a direct or one-step contribution. -/
+theorem exceptional_budget {a : ℕ} {P S : Finset ℕ} (ok : Balance a P) (odd : Odd a)
+    (seeds : ∀ p∈S, p.Prime ∧ 5≤p ∧ p∣2^a+1 ∧ (p%3=2 ∨ p%8=3)) :
+    S.card+a.factorization 3≤4 := by
+  classical
+  let Z := P.filter (fun q=>q%3=2)
+  have eligible {p : ℕ} (pm : p∈S) : p∈P := by
+    obtain ⟨pp,pl,ps,_⟩ := seeds p pm
+    exact seed_of_dvd ok odd (dvd_refl a) pp pl ps
+  have paths (p : ℕ) (pm : p∈S) : ∃ q∈Z, q=p ∨ q∣p+1 := by
+    rcases (seeds p pm).2.2.2 with p3|p8
+    · exact ⟨p,mem_filter.mpr ⟨eligible pm,p3⟩,Or.inl rfl⟩
+    · obtain ⟨q,qm,q3,route⟩ := charge_from_eight ok (eligible pm) p8
+      exact ⟨q,mem_filter.mpr ⟨qm,q3⟩,route⟩
+  let f (p : ℕ) := if h:p∈S then Classical.choose (paths p h) else 0
+  have uses {p : ℕ} (pm : p∈S) : f p∈Z ∧ (f p=p ∨ f p∣p+1) := by
+    simpa only [f,dif_pos pm] using Classical.choose_spec (paths p pm)
+  have inject : Set.InjOn f S := by
+    intro p pm q qm eq
+    by_contra ne
+    have le := distinct_targets ok (eligible pm) (eligible qm) ne (seeds p pm).2.2.1
+      (seeds q qm).2.2.1 (mem_filter.mp (uses pm).1).1 (uses pm).2 (uses qm).2
+    exact le eq
+  have count := Finset.card_le_card_of_injOn f (fun _ pm=> (uses pm).1) inject
+  have bound := OMA.Erdos1052ThreeAdicLayers.threes_budget ok odd
+  exact (Nat.add_le_add_right count _).trans bound
+
 private structure Charge (a : ℕ) (P : Finset ℕ) (r j carrier dest : ℕ) : Prop where
   source_mem : carrier∈P
   dest_mem : dest∈P
@@ -127,18 +167,11 @@ private theorem charge {a r j : ℕ} {P : Finset ℕ} (ok : Balance a P) (od : O
 
 private theorem distinct_charges {a r j s k p q x y : ℕ} {P : Finset ℕ} (ok : Balance a P)
     (first : Charge a P r j p q) (second : Charge a P s k x y) (different : r^j≠s^k) : q≠y := by
-  intro same
-  subst y
   have px : p≠x := by
     intro same
     subst x
     exact different (first.order.symm.trans second.order)
-  obtain ⟨qp,ql⟩ := ok.prime q first.dest_mem
-  rcases first.route with h|left <;> rcases second.route with t|right
-  · exact px (h.symm.trans t)
-  · exact seed_cannot_be_child ok second.source_mem qp ql (h.symm ▸ first.root) right
-  · exact seed_cannot_be_child ok first.source_mem qp ql (t.symm ▸ second.root) left
-  · exact duplicate ok first.source_mem second.source_mem px qp ql left right
+  exact distinct_targets ok first.source_mem second.source_mem px first.root second.root first.dest_mem first.route second.route
 
 private theorem keep_five {a r j p q : ℕ} {P : Finset ℕ} (ok : Balance a P) (odd : Odd a)
     (nine : 9∣a) (rp : r.Prime) (rl : 5≤r) (jp : 0<j) (item : Charge a P r j p q) : q≠5 := by
@@ -276,24 +309,13 @@ theorem shape_at_three_squared {a : ℕ} (apos : 0<a)
     rw [single,sum_singleton,weight,if_pos p3] at cap
     omega
 
-/-- The four forced simple components alone need eleven factors of two,
-whereas the a=9 branch has only ten. -/
-theorem excludes_nine {P : Finset ℕ} (ok : Balance 9 P) : False := by
-  have nineteen := seed_of_dvd ok (by decide : Odd 9) (dvd_refl 9)
-    (by decide : Nat.Prime 19) (by decide) (by decide +kernel)
-  have five := child ok nineteen (by decide : Nat.Prime 5) (by decide) (by decide)
-  have sixty := core ok
-  have thirty := child ok sixty (by decide : Nat.Prime 31) (by decide) (by decide)
-  let forced : Finset ℕ := {5,19,31,61}
-  have sub : forced⊆P := by
-    intro p hp
-    simp only [forced,mem_insert,mem_singleton] at hp
-    rcases hp with rfl|rfl|rfl|rfl <;> assumption
-  have powers : 2^9∣∏ p∈P,(p+1) :=
-    (by decide +kernel : 2^9∣∏ p∈forced,(p+1)).trans (prod_dvd_prod_of_subset _ _ _ sub)
-  have first : 2^2∣(2^9+1)*244 := by decide +kernel
-  have impossible : 2^11∣(2^9+1)*244*(∏ p∈P,(p+1)) := by
-    simpa only [←pow_add,show (2:ℕ)+9=11 by decide] using Nat.mul_dvd_mul first powers
+private theorem dyadic_budget {a k : ℕ} {P : Finset ℕ} (ok : Balance a P)
+    (powers : 2^k∣∏ p∈P,(p+1)) : k+2≤a+1 := by
+  by_contra! excess
+  have first : 2^2∣(2^a+1)*244 := dvd_mul_of_dvd_right (by decide : 2^2∣244) _
+  have left : 2^(2+k)∣(2^a+1)*244*(∏ p∈P,(p+1)) := by
+    simpa only [←pow_add] using Nat.mul_dvd_mul first powers
+  have impossible := (pow_dvd_pow 2 (show a+2≤2+k by omega)).trans left
   rw [ok.equation] at impossible
   have odd_product (U : Finset ℕ) (included : U⊆P) : Odd (∏ p∈U,p) := by
     classical
@@ -305,10 +327,30 @@ theorem excludes_nine {P : Finset ℕ} (ok : Balance 9 P) : False := by
       exact (pp.odd_of_ne_two (by omega)).mul (ih fun _ h=>included (mem_insert_of_mem h))
   have tail : Odd (243*(∏ p∈P,p)) := (by decide : Odd 243).mul (odd_product P Subset.rfl)
   have d : 2∣243*(∏ p∈P,p) := by
-    apply (Nat.dvd_of_mul_dvd_mul_left (by decide : 0<(2:ℕ)^10))
-    rw [show (2:ℕ)^10*2=2^11 by decide, ←mul_assoc]
+    apply (Nat.dvd_of_mul_dvd_mul_left (Nat.two_pow_pos (a+1)))
+    rw [←pow_succ, ←mul_assoc]
     exact impossible
   exact (Nat.not_even_iff_odd.mpr tail) (even_iff_two_dvd.mpr d)
+
+/-- The four forced simple components alone need eleven factors of two,
+whereas the a=9 branch has only ten. -/
+theorem excludes_nine {P : Finset ℕ} (ok : Balance 9 P) : False := by
+  have nineteen := seed_of_dvd ok (by decide : Odd 9) (dvd_refl 9)
+    (by decide : Nat.Prime 19) (by decide) (by decide +kernel)
+  have five := child ok nineteen (by decide : Nat.Prime 5) (by decide) (by decide)
+  let forced : Finset ℕ := {5,19,31,61}
+  have sub : forced⊆P := by
+    intro p hp
+    simp only [forced,mem_insert,mem_singleton] at hp
+    rcases hp with rfl|rfl|rfl|rfl
+    · exact five
+    · exact nineteen
+    · exact child ok (core ok) (by decide : Nat.Prime 31) (by decide) (by decide)
+    · exact core ok
+  have powers : 2^9∣∏ p∈P,(p+1) :=
+    (by decide +kernel : 2^9∣∏ p∈forced,(p+1)).trans (prod_dvd_prod_of_subset _ _ _ sub)
+  have budget := dyadic_budget ok powers
+  omega
 
 theorem original_at_three_squared {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (single : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3)
@@ -352,14 +394,7 @@ theorem at_most_one_exceptional_seed {a x y : ℕ} {P : Finset ℕ} (ok : Balanc
     · exact duplicate ok pm nineteen pn (by decide : Nat.Prime 5) (by decide) link (by decide)
   obtain ⟨xm,b,bm,b5,xb⟩ := target xp xl xs xn excX
   obtain ⟨ym,c,cm,c5,yc⟩ := target yp yl ys yn excY
-  have bnc : b≠c := by
-    rintro rfl
-    obtain ⟨bp,bl⟩ := ok.prime b (mem_filter.mp bm).1
-    rcases xb with eq|left <;> rcases yc with same|right
-    · exact distinct (eq.symm.trans same)
-    · exact seed_cannot_be_child ok ym bp bl (eq.symm ▸ xs) right
-    · exact seed_cannot_be_child ok xm bp bl (same.symm ▸ ys) left
-    · exact duplicate ok xm ym distinct bp bl left right
+  have bnc := distinct_targets ok xm ym distinct xs ys (mem_filter.mp bm).1 xb yc
   have three : ({5,b,c}:Finset ℕ).card=3 := by simp [bnc,Ne.symm b5,Ne.symm c5]
   have at_least := Finset.card_le_card (show ({5,b,c}:Finset ℕ)⊆Z from by
     intro p hp
@@ -419,6 +454,7 @@ theorem original_seed_pattern {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   omega
 
 #print axioms primitive_three_mod_eight
+#print axioms exceptional_budget
 #print axioms all_budget
 #print axioms original
 #print axioms shape_at_three_squared
