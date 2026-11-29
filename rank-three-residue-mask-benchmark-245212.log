@@ -1,0 +1,8 @@
+partial order=59 least=59 a=59 floor=14500 middle=20000000..20099999 full_near=12110401..31702617 below_floor=not_checked primes=5970 first_exponents=10017660 exponent_tests=93166430 base_tests=0 divisor_candidates=4 equalities=0
+real 9.22
+user 36.12
+sys 0.03
+partial order=59 least=59 a=59 floor=14500 middle=20000000..20099999 full_near=12110401..31702617 below_floor=not_checked primes=5970 first_exponents=10017660 exponent_tests=29045210 base_tests=0 divisor_candidates=4 equalities=0
+real 3.69
+user 14.58
+sys 0.01
