@@ -20,8 +20,9 @@ offsets; each is selected).
   least prime with `n`.
 * `E460Charge.rough_iff_succ_prime`, `roughPrefix_top`: if `primorial (T+1) ∣ n + 1` and `n ≥ T + 2`, then a
   `b ≤ T` is rough iff `b + 1` is prime, so `F₁(T)(n) = Σ_{p ∈ [3, T+1] prime} 1/(p - 1)`.
-* `E460Charge.selected_minFac_gt_of_primorial_dvd`: on the class `primorial T ∣ n`, every selected `b ≥ 2` has
-  `minFac(n - b) > T`. So the nonrough ("proper") selected mass there involves only least primes `> T`.
+* `E460Charge.selected_minFac_gt_of_primorial_dvd`: on the class `primorial T ∣ n`, every selected `b ≥ 2` with
+  `b < n` and `n - b ≥ 2` has `minFac(n - b) > T`. So the nonrough ("proper") selected mass there involves only
+  least primes `> T`, apart from the unit offset `b = n - 1` (`n - b = 1`), which costs at most `1/(n - 1)`.
 * `E460Charge.mean_to_witness_le`, `mean_to_witness_ge`: an average bound on a nonempty finite set gives a witness.
 * `E460Charge.cs_support`, `witness_count`: for `X ≥ 0` with class mean `Σ_C X ≥ |C|` and global
   `Σ_s X² ≤ K|s|` (`C ⊆ s`), `#{n ∈ C : X n > 0} ≥ |C|² / (K |s|)`. This is the Cauchy–Schwarz witness count.
@@ -38,25 +39,33 @@ offsets; each is selected).
 
 * **Uniform L² of the rough fluctuations.** Split `F₁` into dyadic blocks `b ∈ (B, 2B]`, `B ≤ N^δ`, plus a
   late tail. A pair sieve (Cor 19, κ = 2) at the actual `s_B = log N/(2 log B)`, with the singular-series average,
-  gives `sd ≪ B^{-3/8+ε} + e^{-c log N/(2 log B)}/log B` per block. Minkowski's inequality sums these to `O(1)`,
-  and the late tail is `O_δ(1)` pointwise. So `(1/N) Σ_{n≤N} (F₁(n) − mean)² = O(1)` uniformly in `N`.
+  gives `sd ≪ B^{-3/8+ε} + (B log B)^{-1/2} + e^{-c log N/(2 log B)}/log B + N^{-1/4} log^{3/2} N` per block.
+  The last term is the finite-`N` sieve remainder, from `Σ_{d ≤ N^{1/2}} |r_d| ≪ N^{1/2} log N` with
+  `|r_d| ≤ 2^{ω(d)}`. Minkowski's inequality sums these to `O(1) + O(N^{-1/4} log^{5/2} N)`, and the late tail
+  is `O_δ(1)` pointwise. So `(1/N) Σ_{n≤N} (F₁(n) − mean)² = O(1)` uniformly in `N`.
 * **Double-exponential tail.** Split at `T = exp(e^{at})` and `Y = N^{e^{−at}}`. The prefix and the late tail
   deviate by `≤ 2.1 a t + C` deterministically (Thm 32 with partial summation). The middle piece has
   `sd ≪ exp(−c e^{at}) + N^{−c}`. Chebyshev's inequality then gives
   `sup_N P_{n≤N}(|F₁ − E F₁| > t) ≪ exp(−c e^{ct})`.
 * **Positive-density fluctuations on both sides.** Fix `T`, let `N → ∞`, and take `n ∈ (N/2, N]` in the classes
   `n ≡ 0 (mod P_T)` and `n ≡ −1 (mod P_{T+1})`.
-  - Write `n = r + P k`. The fundamental lemma in `k` handles `T < b ≤ N^{0.01}`, with per-`b` errors summed
-    against eligible-`b` counts.
+  - Write `n = r + P k`. The fundamental lemma in `k` handles `T < b ≤ N^{0.01}`. Each `b` carries a relative
+    error `O(e^{-s_b})`, with `s_b = log(N/P)/(2 log b) ≥ 49`, and an absolute remainder `O((N/P)^{1/2})`. Summed
+    against the eligible-`b` counts, these contribute `O(∫_0^{0.01} e^{-c/(2u)} du/u) + O((N/P)^{-1/2} log N)`
+    to the conditional mean. The second term is the explicit finite-`N` remainder.
   - Beyond `N^{0.01}`, the selected tail is `O(1)` pointwise.
-  - On class 0 the proper mass has least primes `> T` (Part I). A conditioned CRT bound
+  - On class 0, every selected `b` with `b < n` and `n - b ≥ 2` has least prime `> T` (Part I). The unit offset
+    `b = n - 1` adds at most `1/(n - 1)`. A conditioned CRT bound
     `≤ 1[(b, P_T) = 1] V(p−)/(p V(T))`, together with an eligible-`b` sieve, keeps its mean `O(1)` uniformly in `T`.
   - So the conditional means of `Δ(n) = S(n) − e^{−γ} log log N` are `≤ −e^{−γ} log log T + C` on class 0 and
     `≥ (1 − e^{−γ}) log log T − C` on class −1, by `roughPrefix_zero` and `roughPrefix_top`.
   - The global bound `Σ Δ² ≤ K N` comes from the uniform L², the secondary mean (Fan) and the proper moments.
   - With `witness_count` this gives: **for every fixed `t > 0`, the sets
     `{n : S(n) > e^{−γ} log log n + t}` and `{n : S(n) < e^{−γ} log log n − t}` both have positive lower density.**
-    Their densities are tiny, about `P_T^{−2}`.
+    Explicitly, `witness_count` with class density `d = 1/P` inside `(N/2, N]` (`P = P_T` or `P_{T+1}`, with
+    `T = T(t)`) and `X = (±Δ − t)⁺`, `Σ X² ≤ 2(K + t²)|s|`, gives a lower density at least
+    `c_t / P² > 0` with `c_t = 1/(4(K + t²))`, for `N ≥ N₀(t)`. Only this positive lower bound is claimed; no
+    asymptotic for the densities is asserted.
 
 ## Scope
 
@@ -258,7 +267,8 @@ theorem mean_to_witness_ge (s : Finset ℕ) (hs : s.Nonempty) (f : ℕ → ℝ) 
       _ = m * s.card := by rw [sum_const, nsmul_eq_mul, mul_comm]
   linarith
 
-/-- **On the class `n ≡ 0 (mod primorial T)`, every selected `b ≥ 2` has `minFac(n - b) > T`.** A prime `q ≤ T`
+/-- **On the class `n ≡ 0 (mod primorial T)`, every selected `b ≥ 2` with `b < n` and `n - b ≥ 2` has
+`minFac(n - b) > T`.** A prime `q ≤ T`
 divides `n`. If it also divided `n - b`, it would divide `gcd(n - b, n)`, which is `1` for a selected `b ≥ 2`
 (coprime to the selected `0`). So the proper mass on this class involves only least primes `p > T`. -/
 theorem selected_minFac_gt_of_primorial_dvd (T n b : ℕ) (hn : 2 ≤ n) (hdiv : primorial T ∣ n)
