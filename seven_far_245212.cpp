@@ -380,7 +380,7 @@ Integer ceiling_digit(const Integer& weight, const Integer& sigma, const Integer
 }
 
 void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned min_c,
-                    unsigned max_c, unsigned discrete_corner, std::uint64_t length_mask,
+                    unsigned max_c, unsigned terminal_corner, std::uint64_t length_mask,
                     const ScaledMoments& scaled,
                     const LeadingDigit& compact, HighResult& result,
                     std::mutex& output) {
@@ -447,20 +447,20 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
         }
         return ceiling_digit(weight, sigma, gap, scaled, use_lead, c);
     };
-    if (discrete_corner && b >= discrete_corner && last_exp >= discrete_corner) {
+    if (terminal_corner && last_exp >= terminal_corner) {
         // The leading denominator vanishes at at most one length. That row
         // does not satisfy the finite last-prime bound and must be kept.
         if (scaled.gap_lead > 0 &&
             mpz_divisible_p(scaled.sigma_lead.get_mpz_t(), scaled.gap_lead.get_mpz_t())) {
             const Integer exponent = scaled.sigma_lead / scaled.gap_lead - 1;
-            if (exponent >= first_exp && exponent >= discrete_corner && exponent <= last_exp) {
+            if (exponent >= first_exp && exponent >= terminal_corner && exponent <= last_exp) {
                 const auto c = static_cast<unsigned>(exponent.get_ui());
                 const Integer q = candidate(c);
                 ++result.exponent_tests;
                 if (q >= base_floor && residue_possible(q, c) && divides(q)) terminal(q, c);
             }
         }
-        last_exp = discrete_corner - 1;
+        last_exp = terminal_corner - 1;
     }
     for (std::uint64_t block = 1; block <= last_exp; block *= 2) {
         const auto earliest = next_allowed(length_mask, std::max(block, std::uint64_t(first_exp.get_ui())));
@@ -515,7 +515,8 @@ struct Window {
     std::uint64_t max_count;
     unsigned corner_b = std::numeric_limits<unsigned>::max();
     unsigned corner_c = std::numeric_limits<unsigned>::max();
-    unsigned discrete_corner = 0;
+    unsigned discrete_first = 0;
+    unsigned discrete_last = 0;
 };
 
 unsigned power_log(unsigned prime, const Integer& value) {
@@ -552,11 +553,20 @@ void set_discrete_corner(const Moments& prefix, unsigned order, unsigned exponen
         // RankThreeLargeLastPrime245212.above: for b >= K,
         // W(p^b)/((b+1)p^b) >= 1 + K/((K+1)p). The strict inequality
         // from the last prime then gives q > L, larger than both lengths.
-        constexpr unsigned K = 32;
         const Integer L = std::max(B,C) + 1;
         const Integer H = 2 * prefix.divisor_mass;
+        const Integer rhs_weight = (2*L+1)*A;
+        const Integer deficit = (2*L*H-rhs_weight)*P;
+        // Solve deficit*(K+1) <= rhs_weight*K for the least nonnegative K.
+        Integer K = 0;
+        if (deficit > 0) {
+            if (rhs_weight <= deficit) return;
+            const Integer slope = rhs_weight - deficit;
+            mpz_cdiv_q(K.get_mpz_t(), deficit.get_mpz_t(), slope.get_mpz_t());
+            if (K > B) return;
+        }
         if (2*L*H*(K+1)*P > (2*L+1)*A*((K+1)*P+K)) return;
-        first_threshold = K;
+        first_threshold = static_cast<unsigned>(K.get_ui());
     }
     window.max_c = c_bound;
     // RankThreeDiscreteDefect245212.corner_above_lengths. The affine
@@ -564,11 +574,12 @@ void set_discrete_corner(const Moments& prefix, unsigned order, unsigned exponen
     const Integer Q = 2*(P*P*C*A*(B+1)+(P+1)*(S*P+C*A))+2;
     const Integer R = 4*(A+S+1)*(B+C+2)*(Q+1)*(Q+1)*(Q+1);
     const auto corner = 1+std::max(power_log(p, 2*(S*P+(C+1)*A)), power_log(p, R));
-    window.discrete_corner = std::max(first_threshold, corner);
+    window.discrete_first = std::max(first_threshold, corner);
+    window.discrete_last = corner;
     if (B+1 < P && C+1 < P && P > Integer(std::max(order,exponent))+1) {
         // Modulo p the affine pole is impossible when p divides neither
         // length nor the fixed mass. The last-log bound also clips b.
-        const auto short_end = window.discrete_corner-1;
+        const auto short_end = corner-1;
         const auto first_end = (std::uint64_t(power_log(p,Q))+1)*short_end
             + power_log(p, 2*(A*(short_end+1)+S))+2;
         window.max_b = static_cast<unsigned>(std::min<std::uint64_t>(window.max_b,first_end));
@@ -581,8 +592,8 @@ bool scan_short_tail(const Moments& prefix, const Window& window, unsigned b, un
                      unsigned max_c, std::uint64_t mask, const Integer& p1,
                      const Integer& weight_factor, const Integer& negative_sigma_tail,
                      const Integer& mass_factor, HighResult& result, std::mutex& output) {
-    const unsigned edge = window.discrete_corner;
-    if (edge == 0 || b < edge) return false;
+    const unsigned edge = window.discrete_last;
+    if (edge == 0 || b < window.discrete_first) return false;
     const unsigned p = window.prime;
     const auto base_log = std::numeric_limits<unsigned>::digits - 1 - __builtin_clz(p);
     const auto power_bits = base_log*std::uint64_t(b);
@@ -737,7 +748,8 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
                     check_terminal({prefix.weighted * weighted, prefix.divisor_sum * divisor_sum,
                                     prefix.divisor_mass * (b + 1) * power}, p, b,
                                    start, end,
-                                   window.discrete_corner, mask, scaled, compact, result, output);
+                                   b >= window.discrete_first ? window.discrete_last : 0,
+                                   mask, scaled, compact, result, output);
                 }
             }
         });

@@ -83,6 +83,29 @@ theorem above {h p q b c K L : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
 
 #print axioms above
 
+theorem asymmetric_corner {h p q b c B C K : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
+    (pc : h.Coprime p) (qc : h.Coprime q) (pq : p < q) (bp : 0 < b) (cp : 0 < c)
+    (bb : b ≤ B) (cc : c ≤ C) (hq : ¬q ∣ 2*(h*σ 0 h))
+    (guard : let L := max B C + 1
+      2*L*(2*(h*σ 0 h))*((K+1)*p) ≤ (2*L+1)*W h*((K+1)*p+K))
+    (hit : OeisA245212.a (h*p^b*q^c) = (σ 1 (h*p^b*q^c):ℤ)) :
+    let A := W h; let S := σ 1 h; let T := h*σ 0 h
+    let Q := RankThreeFiveRound245212.primeRoof A S p B C
+    let E := max (RankThreeFiveRound245212.firstRoof A S p C)
+      (Nat.log p (RankThreeDiscreteDefect245212.tailBudget A S B C Q)+1)
+    b < max K E ∨ c < E ∨ RankThreeFourSmallFar245212.leading A S (2*T) p c b = 0 := by
+  dsimp only
+  by_cases small : b<K
+  · exact Or.inl (small.trans_le (le_max_left ..))
+  have leap := above hh pp qp pc qc pq bp cp (le_of_not_gt small) guard hit
+  have left : b+1<q := (Nat.succ_le_succ (bb.trans (le_max_left B C))).trans_lt leap
+  have right : c+1<q := (Nat.succ_le_succ (cc.trans (le_max_right B C))).trans_lt leap
+  rcases RankThreeDiscreteDefect245212.corner_above_lengths hh pp qp pc qc pq cp
+    bb cc left right hq hit with short | short | pole
+  · exact Or.inl (short.trans_le (le_max_right ..))
+  · exact Or.inr (Or.inl short)
+  · exact Or.inr (Or.inr pole)
+
 theorem corner {h p q b c B C K : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
     (pc : h.Coprime p) (qc : h.Coprime q) (pq : p < q) (bp : 0 < b) (cp : 0 < c)
     (bb : b ≤ B) (cc : c ≤ C) (hq : ¬q ∣ 2*(h*σ 0 h))
@@ -95,17 +118,12 @@ theorem corner {h p q b c B C K : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime
       (Nat.log p (RankThreeDiscreteDefect245212.tailBudget A S B C Q)+1)
     b < max K E ∨ c < max K E ∨ RankThreeFourSmallFar245212.leading A S (2*T) p c b = 0 := by
   dsimp only
-  by_cases small : b<K
-  · exact Or.inl (small.trans_le (le_max_left ..))
-  have leap := above hh pp qp pc qc pq bp cp (le_of_not_gt small) guard hit
-  have left : b+1<q := (Nat.succ_le_succ (bb.trans (le_max_left B C))).trans_lt leap
-  have right : c+1<q := (Nat.succ_le_succ (cc.trans (le_max_right B C))).trans_lt leap
-  rcases RankThreeDiscreteDefect245212.corner_above_lengths hh pp qp pc qc pq cp
-    bb cc left right hq hit with short | short | pole
-  · exact Or.inl (short.trans_le (le_max_right ..))
-  · exact Or.inr (Or.inl (short.trans_le (le_max_right ..)))
+  rcases asymmetric_corner hh pp qp pc qc pq bp cp bb cc hq guard hit with left | right | pole
+  · exact Or.inl left
+  · exact Or.inr (Or.inl (right.trans_le (le_max_right ..)))
   · exact Or.inr (Or.inr pole)
 
+#print axioms asymmetric_corner
 #print axioms corner
 
 end OMA.RankThreeLargeLastPrime245212
