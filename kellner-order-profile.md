@@ -136,6 +136,53 @@ $F(0)=\tfrac12\int_0^\infty\{u\}u^{-3/2}\,du=-\zeta(1/2)$:
 this is the continuation of the partial-summation formula
 $\zeta(s)=s/(s-1)-s\int_1^\infty\{u\}u^{-s-1}\,du$ to $0<s<1$.
 
+## A formula for the changes of curvature
+
+In the strip where $\lfloor y^{-2}\rfloor=m\ge1$, the integrand is positive
+on $((m+1)^{-1/2},r_m)$ precisely when $\lambda<(m+1)^{-1/2}$, with
+$r_m=2/(\lambda+\sqrt{\lambda^2+4m})$. The antiderivative there is
+$-y^{-1}-my-\lambda\log y$. In particular **for $2^{-1/2}\le\lambda\le1$**
+only the above-square-root primes occur in the limit, and
+
+$$F(\lambda)=1-\lambda+\lambda\log\lambda.$$
+
+Each strip enters with zero value and zero first derivative. Differentiating
+the strip integral gives $-\log(r_m\sqrt{m+1})$ because its integrand vanishes
+at the moving endpoint. Consequently $F$ is continuously differentiable and
+strictly convex on $(0,1)$; away from the thresholds,
+
+$$F''(\lambda)=\frac1\lambda+
+\sum_{1\le m<\lambda^{-2}-1}\frac1{\sqrt{\lambda^2+4m}}.$$
+
+At $\lambda=(m+1)^{-1/2}$ the corresponding term drops out, so the two
+one-sided second derivatives differ by $\sqrt{m+1}/(2m+1)$. These are all
+the changes of formula in $(0,1)$. In particular as $\lambda\uparrow1$,
+$F(\lambda)=(1-\lambda)^2/2+O((1-\lambda)^3)$.
+
+For the other endpoint put $M=\lfloor\lambda^{-2}\rfloor-1$, allowing a
+zero-width strip in the sum at an exact threshold. Since
+$\log r_m=-\tfrac12\log m-\operatorname{arsinh}(\lambda/(2\sqrt m))$,
+the logarithms of successive integer endpoints telescope:
+
+$$F'(\lambda)=\log\lambda-\tfrac12\log(M+1)+
+\sum_{m=1}^M\operatorname{arsinh}\left(\frac{\lambda}{2\sqrt m}\right).$$
+
+Euler–Maclaurin gives $\sum_{m=1}^M m^{-1/2}=2\sqrt M+\zeta(1/2)
++1/(2\sqrt M)+O(M^{-3/2})$. The linear and cubic terms of the inverse
+hyperbolic sine give, in total, $\tfrac\lambda2\sum m^{-1/2}
+-\lambda^3\zeta(3/2)/48+O(\lambda^4)$; the truncation of the convergent
+cubic sum costs $O(\lambda^3/\sqrt M)$ and the fifth-order remainders
+sum to $O(\lambda^5)$. With $M=\lambda^{-2}-\delta$, $1\le\delta<2$,
+the coefficients at order $\lambda^2$ from $-\tfrac12\log(M+1)$,
+$\lambda\sqrt M$ and $\lambda/(4\sqrt M)$ sum to
+$(\delta-1)/2-\delta/2+1/4=-1/4$. Thus there is no rounding dependence
+at this order. Integrating the resulting derivative gives
+
+$$F(\lambda)=-\zeta(1/2)+2\lambda\log\lambda-\lambda
++\frac{\zeta(1/2)}4\lambda^2-\frac{\lambda^3}{12}
+-\frac{\zeta(3/2)}{192}\lambda^4+O(\lambda^5)
+\qquad(\lambda\downarrow0).$$
+
 [KellnerOrderThreshold.lean](KellnerOrderThreshold.lean) checks the discrete
 threshold identity against the digit criterion and the whole interval $t\le k^2$.
 The limiting distribution and exponential-sum estimates are mathematical
