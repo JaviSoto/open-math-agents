@@ -19,7 +19,7 @@ def totients(limit):
     return values
 
 
-def totals(height, prime_moment):
+def totals(height, prime_moment, dyadic_moment=False):
     phi = totients(height**2)
 
     @cache
@@ -42,8 +42,10 @@ def totals(height, prime_moment):
             if power == step == 1:
                 continue
             divisor = gcd(power, step)
-            if prime_moment:
+            if prime_moment or dyadic_moment:
                 divisor = gcd(2, divisor)
+            if dyadic_moment and step % 4 == 0:
+                divisor = 1
             modulus = step // divisor
             if modulus > gap:
                 continue
@@ -64,9 +66,11 @@ def totals(height, prime_moment):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("height", type=int)
-    cli.add_argument("--prime-moment", action="store_true")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--prime-moment", action="store_true")
+    mode.add_argument("--dyadic-moment", action="store_true")
     args = cli.parse_args()
     if args.height < 2:
         cli.error("Height must be at least two")
-    parameters, blocks = totals(args.height, args.prime_moment)
+    parameters, blocks = totals(args.height, args.prime_moment, args.dyadic_moment)
     print(f"N={args.height} parameters={parameters:,} blocks={blocks:,}")

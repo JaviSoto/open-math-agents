@@ -1,0 +1,74 @@
+--- a/alternating_progression_finite_262136.cpp
++++ b/alternating_progression_finite_262136.cpp
+@@ -4,6 +4,7 @@
+ // ./alt-progression 64 --workers 12 --moment-prune
+ // ./alt-progression 320 --workers 8 --prime-moment-prune
+ // ./alt-progression 320 --prime-moment-prune --power 17  # only m=17
++// ./alt-progression 128 --dyadic-moment-prune --workers 2
+ // The unpruned search is the default, matching alternating_progression_finite_262136.py.
+ #include <algorithm>
+ #include <atomic>
+@@ -160,7 +161,7 @@
+     }
+ };
+ 
+-enum class MomentFilter { none, ordinary, prime };
++enum class MomentFilter { none, ordinary, prime, dyadic };
+ 
+ void check_power(unsigned height, unsigned power, MomentFilter filter,
+                  const std::vector<std::uint32_t>& factors, Counts& counts) {
+@@ -169,12 +170,16 @@
+     const unsigned gap = height-first;
+     // The prime-moment condition divides the step by at most two, and only
+     // when both the power and step are even. A partner needs distance <= gap.
+-    const bool prime = filter == MomentFilter::prime;
++    const bool prime = filter >= MomentFilter::prime;
+     const Word last_step = (prime ? (power % 2 ? 1u : 2u) : Word(power))*gap;
+     const auto values = reciprocal_powers(last_step*height, power, factors);
+     OffsetSearch search(height);
+     for (Word step = 1; step <= last_step; ++step) {
+-        const Word divisor = prime ? (power%2 == 0 && step%2 == 0 ? 2u : 1u)
++        // AlternatingDyadicMoment262136.full_step restores the factor of
++        // two when four divides the step, even for even powers.
++        const bool half_step = power%2 == 0 &&
++            (filter == MomentFilter::dyadic ? step%4 == 2 : step%2 == 0);
++        const Word divisor = prime ? (half_step ? 2u : 1u)
+                                    : std::gcd(step, Word(power));
+         const Word d = step/divisor;
+         if ((step == 1 && power == 1) || d > gap) continue;
+@@ -221,7 +226,7 @@
+ }
+ int main(int argc, char** argv) {
+     try {
+-        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--power M] [--workers W] [--moment-prune | --prime-moment-prune]");
++        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--power M] [--workers W] [--moment-prune | --prime-moment-prune | --dyadic-moment-prune]");
+         const auto height = number(argv[1]);
+         unsigned workers = 1;
+         std::optional<unsigned> only_power;
+@@ -230,7 +235,8 @@
+             const std::string_view option(argv[i]);
+             if (option == "--moment-prune") {
+                 if (filter == MomentFilter::none) filter = MomentFilter::ordinary;
+-            } else if (option == "--prime-moment-prune") filter = MomentFilter::prime;
++            } else if (option == "--prime-moment-prune") filter = std::max(filter,MomentFilter::prime);
++            else if (option == "--dyadic-moment-prune") filter = MomentFilter::dyadic;
+             else if (option == "--workers" && i+1 < argc) workers = number(argv[++i]);
+             else if (option == "--power" && i+1 < argc && !only_power) only_power = number(argv[++i]);
+             else throw std::invalid_argument("Unknown or incomplete option");
+@@ -240,7 +246,7 @@
+         if (only_power && (*only_power < 1 || *only_power >= height))
+             throw std::invalid_argument("Use 1 <= power < height");
+         self_check();
+-        const Word max_step = filter == MomentFilter::prime ? 2*Word(height-1) :
++        const Word max_step = filter >= MomentFilter::prime ? 2*Word(height-1) :
+             std::max<Word>(height-1, Word((height-1)/2)*(height/2));
+         const Word bound = height*max_step;
+         const auto factors = small_factors(bound);
+@@ -264,6 +270,7 @@
+         });
+         std::cout << "N=" << height;
+         if (only_power) std::cout << " power=" << *only_power;
++        if (filter == MomentFilter::dyadic) std::cout << " mode=dyadic";
+         std::cout << " parameters=" << grouped(counts.parameters)
+                   << " blocks=" << grouped(counts.blocks) << " equal residues="
+                   << grouped(counts.collisions) << " equal sums=" << grouped(counts.hits.size()) << '\n';
