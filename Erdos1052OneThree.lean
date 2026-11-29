@@ -19,6 +19,25 @@ private theorem seed_of_order_dvd {p d : ℕ} (odd : Odd d)
   push_cast
   linear_combination -one
 
+private theorem full_order {r s o : ℕ} (rp : r.Prime) (sp : s.Prime)
+    (ord : o∣r*s) (not_r : ¬o∣r) (not_s : ¬o∣s) : o=r*s := by
+  obtain ⟨m,eq⟩ := ord
+  by_contra improper
+  have nontrivial : m≠1 := fun one=>improper (by simpa [one] using eq.symm)
+  obtain ⟨q,qp,qm⟩ := Nat.exists_prime_and_dvd nontrivial
+  have qr : q∣r*s := eq ▸ dvd_mul_of_dvd_right qm o
+  rcases qp.dvd_mul.mp qr with first|second
+  · have qeq := (prime_dvd_prime_iff_eq qp rp).mp first
+    obtain ⟨k,hk⟩ := qm
+    subst q
+    have cancel : r*s=r*(o*k) := by rw [eq,hk]; ring
+    exact not_s ⟨k,Nat.eq_of_mul_eq_mul_left rp.pos cancel⟩
+  · have qeq := (prime_dvd_prime_iff_eq qp sp).mp second
+    obtain ⟨k,hk⟩ := qm
+    subst q
+    have cancel : s*r=s*(o*k) := by rw [mul_comm s r,eq,hk]; ring
+    exact not_r ⟨k,Nat.eq_of_mul_eq_mul_left sp.pos cancel⟩
+
 /-- The second seed has full order `3r`, using the squarefree balance to
 exclude reuse of a seed from the smaller divisor `r`. -/
 private theorem second_seed {a r : ℕ} {P : Finset ℕ} (ok : Balance a P) (odd : Odd a)
@@ -40,25 +59,7 @@ private theorem second_seed {a r : ℕ} {P : Finset ℕ} (ok : Balance a P) (odd
     have three := (prime_dvd_prime_iff_eq pp prime_three).mp
       (pp.dvd_of_dvd_pow (show p∣3^2 from seed))
     omega
-  have full : o=3*r := by
-    obtain ⟨m,eq⟩ := ord
-    change 3*r=o*m at eq
-    by_contra improper
-    have nontrivial : m≠1 := fun one=>improper (by simpa [one] using eq.symm)
-    obtain ⟨q,qp,qm⟩ := Nat.exists_prime_and_dvd nontrivial
-    have qr : q∣3*r := eq ▸ dvd_mul_of_dvd_right qm o
-    rcases qp.dvd_mul.mp qr with three|other
-    · have qeq := (prime_dvd_prime_iff_eq qp prime_three).mp three
-      obtain ⟨k,hk⟩ := qm
-      subst q
-      have cancel : 3*r=3*(o*k) := by rw [eq,hk]; ring
-      exact not_r ⟨k,Nat.eq_of_mul_eq_mul_left (by decide : 0<3) cancel⟩
-    · have qeq := (prime_dvd_prime_iff_eq qp rp).mp other
-      obtain ⟨k,hk⟩ := qm
-      subst q
-      have cancel : r*3=r*(o*k) := by rw [mul_comm r 3,eq,hk]; ring
-      exact not_three ⟨k,Nat.eq_of_mul_eq_mul_left rp.pos cancel⟩
-  exact ⟨p,pp,pl,p8,seed_lift odd trd ps,full⟩
+  exact ⟨p,pp,pl,p8,seed_lift odd trd ps,full_order prime_three rp ord not_three not_r⟩
 
 def ExceptionalOrder (a d : ℕ) : Prop :=
   ∃ p, p.Prime ∧ 5≤p ∧ p∣2^a+1 ∧ (p%3=2 ∨ p%8=3) ∧ orderOf (-(2:ZMod p))=d
