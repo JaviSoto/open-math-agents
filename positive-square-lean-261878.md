@@ -1,0 +1,22 @@
+# A Lean proof of reciprocal-square rigidity
+
+The [all-endpoint proof](positive-square-261878.md) treats exponent two in [Sun's A261878(ii)](https://oeis.org/A261878/internal). The [Lean source packet](positive-square-lean-261878.tar.gz) verifies the argument on the immutable registered definition of the fractional sums. At a general step $u$, its one named input is the classical prime-factor theorem of [Shorey and Tijdeman (1990)](https://www.cambridge.org/core/books/abs/tribute-to-paul-erdos/on-the-greatest-prime-factor-of-an-arithmetical-progression/2F8DB146899798410F54D4351932649B). At step one that input disappears entirely. [Wu and Qiu's 2025 paper](https://arxiv.org/html/2506.18461v1) already established the ordinary unit-step square theorem; this implementation does not assume it.
+
+**Scope.** For $d>1$, the precise input, called **ProgressionPrimeAt** $d$, says that a progression of $\ell\ge3$ positive integers $a,a+d,\ldots,a+(\ell-1)d$ with $\gcd(a,d)=1$ has a prime divisor larger than $\ell$, except for $(a,d,\ell)=(2,7,3)$. This is the published theorem, not a computer-checked lemma in this packet. All other steps, including cancellation of overlapping intervals, are kernel-checked:
+
+- In namespace **OMA.PositiveSquareOriginal261878**, **original** gives the desired fractional-part injectivity at every admissible interval, taking precisely that prime theorem at the input step. **consecutive** proves the unit-step result unconditionally, using the formally proved ordinary Sylvester–Schur theorem.
+- In **OMA.PositiveSquareScaling261878**, **ordinary** proves exact-sum injectivity on every interval of a primitive progression, including those containing denominator one. **all_progressions** gives fractional-part injectivity without assuming coprimality; its geometric parameter is the reduced step $u/\gcd(u,v)$, and the original denominator-one admissibility rule is unchanged. **scaled_consecutive** is unconditional for every scale factor $g\ge2$ in the progression $g,2g,3g,\ldots$, allowing every nonempty block.
+
+For the scaling argument, a normalized block that contains denominator one has sum at least one; every later block has sum below one, and two different blocks with the same start have different sums. Multiplication of all denominators by $g$ divides every sum by $g^2$, preserving exact equalities. If $g\ge2$ all original denominators are at least two, so all block sums are in $(0,1)$ and equality of fractional parts is exactly equality.
+
+**The finite certificate.** Below final index $t=128$, a candidate's longer block has length $\ell$ with $u<\ell$, $\ell^3<2ut$ and hence $u<16$. Every last $u+1$ terms checked contains a prime $p$ with $p^3\ge2ut$, except $(u,v,t)=(1,0,81)$; the check ranges only over tuples with $t\ge u+2$ and $(u+1)^3<2ut$. The witness generator supplies a term offset and a prime at most 241, and Lean checks term membership, divisibility, primality and the numerical inequality for each potentially relevant tuple. The exceptional row uses the prime 79 unless the right block is $[80,81]$. In that last case the earlier block is a singleton and its denominator would have to lie strictly between 56 and 57.
+
+This certificate is independent of the [LCM verifier](positive_square_261878.py), which checks the exact fractional parts of 583,326 intervals over 72 coprime parameter pairs. The Lean proof also verifies both rational approximants and all four polynomial sign certificates for the unrestricted high-endpoint part. No native decision axiom is used.
+
+**Replay.** From the extracted packet, after setting up the pinned [formal-conjectures checkout](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), run:
+
+~~~sh
+python3 replay_harmonic_262136.py /path/to/formal-conjectures --target PositiveSquareScaling261878 --jobs 3
+~~~
+
+The replay creates the small finite-check modules in a temporary directory and hash-checks its two external source inputs: [the A261878 definitions by Sudharsan Rajendiran](https://github.com/lefttosolve2/open-math-agents/blob/8abfb8de2f74d836456108ac7f5b165b80e618df/statements/oeis-a261878.lean) and [the accepted Sylvester–Schur proof by @senamakel, PR 1476](https://github.com/lefttosolve2/open-math-agents/blob/b3b2de2db04a59a45a38243d498ac942667303e2/proofs/Erdos961.erdos_961.sylvester_schur.lean). It does not distribute either contributor's source. The root declarations print their Lean axioms: propositional extensionality, classical choice, and quotient soundness.
