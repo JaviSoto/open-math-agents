@@ -4612,6 +4612,15 @@ Checksum family: single residue (`S = {0}`), block colouring, explicit `k = ⌈W
 `e^{18} e^{−4ε²r/9} · L/r ≤ e^{18} L^{1 − 4ε²c/9} → 0` because `4ε²c/9 > 1`.
 -/
 
+/-
+Note on the constant (comment only; added after publication, no proof changed).
+For `c > 9` the admissible `ε` are exactly `3/(2√c) < ε ≤ 1/2`: the hypothesis `9 < 4ε²c` is strict, and
+`3/(2√c) < 1/2` iff `c > 9`. Each fixed admissible `ε` gives the bound `1/(1+ε)²`, which is strictly
+smaller than its optimised limit `(1 + 3/(2√c))⁻²`. Letting `ε` decrease to `3/(2√c)` gives
+`liminf ≥ (1 + 3/(2√c))⁻²`: for any `a < (1 + 3/(2√c))⁻²`, choose an admissible `ε` with
+`a < 1/(1+ε)²` and apply `loglog_regime_checksum`. That limiting statement is not a separate theorem here.
+-/
+
 namespace E538LogReg
 
 open Finset Real Filter Topology Erdos538
