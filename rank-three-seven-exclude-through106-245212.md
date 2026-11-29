@@ -1,0 +1,7 @@
+# A245212: excluding the exponents from 103 through 106 of seven
+
+Lean rules out all four exponents at the original integer with exactly three distinct odd primes and $v_2(n)=6$. Combined with the [earlier range](rank-three-seven-exclude102-245212.md), the only remaining seven-divisible cases have $107\le v_7(n)\le126$. There is no bound on the original integer.
+
+For each row the checker handles the region around the one-prime pole in short intervals, using separate exponent bounds for particularly close primes. Away from the pole it extracts the last prime directly and checks both exponent ranges. No calculation calls an external executable during the proof. The original-input argument rules out the two smaller odd primes $3,5$ by testing the weighted moments of two divisors, and then applies the row to the sorted factorization.
+
+The [source archive](rank-three-seven-exclude-through106-245212.tar.gz) replays `OMA.RankThreeSevenRowsThrough106_245212.original` with only Lean's three standard axioms. It includes the interval source files. The generator states the factorization bound once per exponent, so the join uses that checked fact for every subsection. The exponent-103 join that was still running after 19 minutes finished in 7.5 seconds on the same machine after separating that fact and specifying the numeric parameters explicitly. The exponent-105 replay reused 561 modules and rebuilt only the two final joins.
