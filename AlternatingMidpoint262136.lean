@@ -68,8 +68,8 @@ theorem equal_midpoint {u v m j s a b : ℕ} (vu : v < u) (mp : 0 < m)
 
 #print axioms equal_midpoint
 
-private theorem zero_of_close {u m : ℕ} {z : ℤ} (u0 : 0 < u)
-    (div : (u:ℤ) ∣ (m:ℤ)*z) (close : z.natAbs < u/u.gcd m) : z=0 := by
+theorem reduced_divides {u m : ℕ} {z : ℤ} (u0 : 0 < u)
+    (div : (u:ℤ) ∣ (m:ℤ)*z) : u/u.gcd m ∣ z.natAbs := by
   have h := Int.dvd_natAbs.mpr div
   rw [Int.natAbs_mul,Int.natAbs_natCast] at h
   have hn := Int.natCast_dvd_natCast.mp h
@@ -81,9 +81,12 @@ private theorem zero_of_close {u m : ℕ} {z : ℤ} (u0 : 0 < u)
     apply (mul_dvd_mul_iff_left gp.ne').mp
     rw [up,← mul_assoc,mp]
     exact hn
-  have dv := (Nat.coprime_div_gcd_div_gcd gp).dvd_of_dvd_mul_left fact
+  exact (Nat.coprime_div_gcd_div_gcd gp).dvd_of_dvd_mul_left fact
+
+private theorem zero_of_close {u m : ℕ} {z : ℤ} (u0 : 0 < u)
+    (div : (u:ℤ) ∣ (m:ℤ)*z) (close : z.natAbs < u/u.gcd m) : z=0 := by
   by_contra ne
-  exact (Nat.not_le_of_gt close) (Nat.le_of_dvd (Int.natAbs_pos.mpr ne) dv)
+  exact (Nat.not_le_of_gt close) (Nat.le_of_dvd (Int.natAbs_pos.mpr ne) (reduced_divides u0 div))
 
 theorem even_close {u v m j s a b : ℕ} (vu : v < u) (cop : u.Coprime v) (mp : 0 < m)
     (jp : 0 < j) (js : j < s) (ap : 0 < a)
@@ -111,7 +114,7 @@ theorem odd_close {u v m j s a b : ℕ} (vu : v < u) (cop : u.Coprime v) (mp : 0
 #print axioms even_close
 #print axioms odd_close
 
-private theorem normal_sign {u v m j h e : ℕ} (vu : v < u) (mp : 0 < m)
+theorem normal_sign {u v m j h e : ℕ} (vu : v < u) (mp : 0 < m)
     (jp : 0 < j) (hp : 0 < h) : |block u v m j h e| = block u v m j h 0 := by
   let w : ℕ → ℚ := fun i => (((u*(j+i)-v:ℕ):ℚ)^m)⁻¹
   have pos (i : ℕ) : 0<((u*(j+i)-v:ℕ):ℚ) := by
@@ -186,7 +189,7 @@ theorem bounded_height {u v m n j s h k e f : ℕ} (vu : v < u) (cop : u.Coprime
 
 #print axioms bounded_height
 
-private theorem block_add (u v m j h k e : ℕ) :
+theorem block_add (u v m j h k e : ℕ) :
     block u v m j (h+k) e = block u v m j h e + block u v m (j+h) k (e+h) := by
   unfold block
   rw [sum_range_add]
