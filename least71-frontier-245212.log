@@ -1,0 +1,702 @@
+Least 71, order 71: exponents 1–71
+a=1 high=72..144 primes=14 first_exponents=81 exponent_tests=9 base_tests=6 divisor_candidates=0 equalities=0
+a=2 high=110..219 primes=18 first_exponents=83 exponent_tests=82 base_tests=42 divisor_candidates=0 equalities=0
+a=3 high=148..296 primes=28 first_exponents=210 exponent_tests=73 base_tests=15 divisor_candidates=0 equalities=0
+a=4 high=188..376 primes=32 first_exponents=284 exponent_tests=288 base_tests=41 divisor_candidates=0 equalities=0
+a=5 high=229..458 primes=39 first_exponents=656 exponent_tests=193 base_tests=29 divisor_candidates=0 equalities=0
+a=6 high=271..542 primes=43 first_exponents=516 exponent_tests=2664 base_tests=252 divisor_candidates=0 equalities=0
+a=7 high=315..629 primes=49 first_exponents=352 exponent_tests=475 base_tests=74 divisor_candidates=0 equalities=0
+a=8 high=360..719 primes=56 first_exponents=1187 exponent_tests=1612 base_tests=47 divisor_candidates=0 equalities=0
+a=9 high=406..812 primes=62 first_exponents=994 exponent_tests=1163 base_tests=152 divisor_candidates=0 equalities=0
+a=10 high=454..908 primes=68 first_exponents=933 exponent_tests=3044 base_tests=228 divisor_candidates=0 equalities=0
+a=11 high=504..1007 primes=72 first_exponents=509 exponent_tests=354 base_tests=63 divisor_candidates=0 equalities=0
+a=12 high=555..1110 primes=85 first_exponents=1641 exponent_tests=1447 base_tests=68 divisor_candidates=0 equalities=0
+a=13 high=608..1216 primes=87 first_exponents=907 exponent_tests=391 base_tests=26 divisor_candidates=0 equalities=0
+a=14 high=663..1325 primes=95 first_exponents=1129 exponent_tests=6926 base_tests=512 divisor_candidates=0 equalities=0
+a=15 high=720..1439 primes=100 first_exponents=3256 exponent_tests=33364 base_tests=373 divisor_candidates=0 equalities=0
+a=16 high=779..1557 primes=108 first_exponents=1239 exponent_tests=2119 base_tests=168 divisor_candidates=0 equalities=0
+a=17 high=840..1679 primes=117 first_exponents=1060 exponent_tests=627 base_tests=102 divisor_candidates=0 equalities=0
+a=18 high=903..1806 primes=125 first_exponents=1258 exponent_tests=1948 base_tests=54 divisor_candidates=0 equalities=0
+a=19 high=969..1937 primes=132 first_exponents=1486 exponent_tests=923 base_tests=105 divisor_candidates=0 equalities=0
+a=20 high=1037..2074 primes=138 first_exponents=1411 exponent_tests=3224 base_tests=254 divisor_candidates=0 equalities=0
+a=21 high=1108..2216 primes=145 first_exponents=1717 exponent_tests=1839 base_tests=205 divisor_candidates=0 equalities=0
+a=22 high=1183..2365 primes=156 first_exponents=1636 exponent_tests=6876 base_tests=418 divisor_candidates=0 equalities=0
+a=23 high=1260..2519 primes=163 first_exponents=1111 exponent_tests=1296 base_tests=22 divisor_candidates=0 equalities=0
+a=24 high=1340..2680 primes=171 first_exponents=2514 exponent_tests=6871 base_tests=327 divisor_candidates=0 equalities=0
+a=25 high=1424..2847 primes=189 first_exponents=2308 exponent_tests=2702 base_tests=239 divisor_candidates=0 equalities=0
+a=26 high=1512..3023 primes=194 first_exponents=77361 exponent_tests=338915 base_tests=189 divisor_candidates=0 equalities=0
+a=27 high=1603..3206 primes=201 first_exponents=2668 exponent_tests=7302 base_tests=412 divisor_candidates=0 equalities=0
+a=28 high=1699..3397 primes=213 first_exponents=2561 exponent_tests=2517 base_tests=46 divisor_candidates=0 equalities=0
+a=29 high=1799..3598 primes=225 first_exponents=2740 exponent_tests=3291 base_tests=295 divisor_candidates=0 equalities=0
+a=30 high=1905..3809 primes=238 first_exponents=2813 exponent_tests=22894 base_tests=934 divisor_candidates=0 equalities=0
+a=31 high=2015..4030 primes=252 first_exponents=4073 exponent_tests=52938 base_tests=631 divisor_candidates=0 equalities=0
+a=32 high=2132..4263 primes=264 first_exponents=5864 exponent_tests=29238 base_tests=569 divisor_candidates=0 equalities=0
+a=33 high=2254..4507 primes=276 first_exponents=8233 exponent_tests=3226 base_tests=7 divisor_candidates=0 equalities=0
+a=34 high=2383..4765 primes=288 first_exponents=3207 exponent_tests=12306 base_tests=371 divisor_candidates=0 equalities=0
+a=35 high=2519..5038 primes=306 first_exponents=3340 exponent_tests=6679 base_tests=602 divisor_candidates=0 equalities=0
+a=36 high=2663..5325 primes=320 first_exponents=4760 exponent_tests=16029 base_tests=512 divisor_candidates=0 equalities=0
+a=37 high=2815..5630 primes=330 first_exponents=3218 exponent_tests=3618 base_tests=267 divisor_candidates=0 equalities=0
+a=38 high=2977..5953 primes=352 first_exponents=10978 exponent_tests=90514 base_tests=254 divisor_candidates=0 equalities=0
+a=39 high=3149..6297 primes=372 first_exponents=4218 exponent_tests=18122 base_tests=679 divisor_candidates=0 equalities=0
+a=40 high=3331..6662 primes=390 first_exponents=9007 exponent_tests=13242 base_tests=31 divisor_candidates=0 equalities=0
+a=41 high=3526..7052 primes=415 first_exponents=5054 exponent_tests=6678 base_tests=499 divisor_candidates=0 equalities=0
+a=42 high=3735..7469 primes=424 first_exponents=4691 exponent_tests=24366 base_tests=879 divisor_candidates=0 equalities=0
+a=43 high=3958..7915 primes=451 first_exponents=5401 exponent_tests=6908 base_tests=187 divisor_candidates=0 equalities=0
+a=44 high=4198..8395 primes=477 first_exponents=6818 exponent_tests=30027 base_tests=568 divisor_candidates=0 equalities=0
+a=45 high=4456..8912 primes=503 first_exponents=5143 exponent_tests=5299 base_tests=543 divisor_candidates=0 equalities=0
+a=46 high=4735..9469 primes=534 first_exponents=11318 exponent_tests=116677 base_tests=854 divisor_candidates=0 equalities=0
+a=47 high=5037..10074 primes=562 first_exponents=8768 exponent_tests=33905 base_tests=257 divisor_candidates=0 equalities=0
+a=48 high=5365..10730 primes=600 first_exponents=11678 exponent_tests=26505 base_tests=201 divisor_candidates=0 equalities=0
+a=49 high=5724..11447 primes=628 first_exponents=111644 exponent_tests=392026 base_tests=641 divisor_candidates=0 equalities=0
+a=50 high=6116..12231 primes=664 first_exponents=9237 exponent_tests=67423 base_tests=1307 divisor_candidates=0 equalities=0
+a=51 high=6547..13094 primes=713 first_exponents=11344 exponent_tests=39054 base_tests=1006 divisor_candidates=0 equalities=0
+a=52 high=7024..14048 primes=753 first_exponents=8649 exponent_tests=21623 base_tests=612 divisor_candidates=0 equalities=0
+a=53 high=7554..15108 primes=807 first_exponents=15693 exponent_tests=17746 base_tests=254 divisor_candidates=0 equalities=0
+a=54 high=8146..16292 primes=869 first_exponents=9706 exponent_tests=25922 base_tests=371 divisor_candidates=0 equalities=0
+a=55 high=8812..17624 primes=929 first_exponents=16029 exponent_tests=115840 base_tests=1663 divisor_candidates=0 equalities=0
+a=56 high=9567..19133 primes=987 first_exponents=10584 exponent_tests=36798 base_tests=983 divisor_candidates=0 equalities=0
+a=57 high=10429..20858 primes=1071 first_exponents=17009 exponent_tests=38478 base_tests=1156 divisor_candidates=0 equalities=0
+a=58 high=11424..22848 primes=1172 first_exponents=13002 exponent_tests=25373 base_tests=200 divisor_candidates=0 equalities=0
+a=59 high=12585..25170 primes=1275 first_exponents=23515 exponent_tests=94509 base_tests=1723 divisor_candidates=0 equalities=0
+a=60 high=13956..27912 primes=1397 first_exponents=18722 exponent_tests=58367 base_tests=1710 divisor_candidates=0 equalities=0
+a=61 high=15602..31203 primes=1543 first_exponents=25853 exponent_tests=17224 base_tests=617 divisor_candidates=0 equalities=0
+a=62 high=17612..35224 primes=1728 first_exponents=24633 exponent_tests=306908 base_tests=1642 divisor_candidates=0 equalities=0
+a=63 high=20124..40248 primes=1951 first_exponents=32938 exponent_tests=329574 base_tests=883 divisor_candidates=0 equalities=0
+a=64 high=23352..46704 primes=2224 first_exponents=39846 exponent_tests=130989 base_tests=919 divisor_candidates=0 equalities=0
+a=65 high=27654..55308 primes=2599 first_exponents=32881 exponent_tests=40082 base_tests=2373 divisor_candidates=0 equalities=0
+a=66 high=33672..67343 primes=3101 first_exponents=157285 exponent_tests=1107836 base_tests=3309 divisor_candidates=0 equalities=0
+a=67 high=42688..85375 primes=3850 first_exponents=61763 exponent_tests=157719 base_tests=2465 divisor_candidates=1 equalities=0
+a=68 high=57685..115370 primes=5064 first_exponents=86591 exponent_tests=47559 base_tests=140 divisor_candidates=0 equalities=0
+a=69 high=87574..175148 primes=7425 first_exponents=105732 exponent_tests=78633 base_tests=1484 divisor_candidates=0 equalities=0
+a=70 high=176400..352800 primes=14167 first_exponents=203873 exponent_tests=145606 base_tests=161 divisor_candidates=0 equalities=0
+a=71 high=12700800..25401600 primes=758435 first_exponents=11018247 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=145..385 primes=42 first_exponents=1298 exponent_tests=400 base_tests=1153 divisor_candidates=0 equalities=0
+a=2 near=220..589 primes=60 first_exponents=2273 exponent_tests=4677 base_tests=6330 divisor_candidates=0 equalities=0
+a=3 near=297..802 primes=77 first_exponents=3935 exponent_tests=979 base_tests=1684 divisor_candidates=0 equalities=0
+a=4 near=377..1023 primes=98 first_exponents=3583 exponent_tests=4302 base_tests=3103 divisor_candidates=0 equalities=0
+a=5 near=459..1253 primes=116 first_exponents=4600 exponent_tests=1214 base_tests=402 divisor_candidates=0 equalities=0
+a=6 near=543..1492 primes=137 first_exponents=5160 exponent_tests=17653 base_tests=11813 divisor_candidates=3 equalities=0
+a=7 near=630..1743 primes=157 first_exponents=5228 exponent_tests=14221 base_tests=7768 divisor_candidates=0 equalities=0
+a=8 near=720..2004 primes=176 first_exponents=6223 exponent_tests=6349 base_tests=5566 divisor_candidates=0 equalities=0
+a=9 near=813..2277 primes=197 first_exponents=7881 exponent_tests=6259 base_tests=3350 divisor_candidates=2 equalities=0
+a=10 near=909..2562 primes=220 first_exponents=9370 exponent_tests=30351 base_tests=11938 divisor_candidates=1 equalities=0
+a=11 near=1008..2861 primes=248 first_exponents=10564 exponent_tests=17991 base_tests=7756 divisor_candidates=0 equalities=0
+a=12 near=1111..3175 primes=263 first_exponents=9870 exponent_tests=6144 base_tests=5650 divisor_candidates=0 equalities=0
+a=13 near=1217..3504 primes=291 first_exponents=12007 exponent_tests=4811 base_tests=1882 divisor_candidates=0 equalities=0
+a=14 near=1326..3850 primes=317 first_exponents=11137 exponent_tests=70538 base_tests=9220 divisor_candidates=1 equalities=0
+a=15 near=1440..4214 primes=348 first_exponents=14724 exponent_tests=98046 base_tests=6481 divisor_candidates=1 equalities=0
+a=16 near=1558..4598 primes=377 first_exponents=15610 exponent_tests=28678 base_tests=3582 divisor_candidates=0 equalities=0
+a=17 near=1680..5003 primes=407 first_exponents=16966 exponent_tests=15835 base_tests=2734 divisor_candidates=0 equalities=0
+a=18 near=1807..5430 primes=437 first_exponents=17158 exponent_tests=28985 base_tests=4893 divisor_candidates=0 equalities=0
+a=19 near=1938..5883 primes=480 first_exponents=21207 exponent_tests=13234 base_tests=3120 divisor_candidates=1 equalities=0
+a=20 near=2075..6363 primes=517 first_exponents=25054 exponent_tests=80998 base_tests=11847 divisor_candidates=1 equalities=0
+a=21 near=2217..6873 primes=555 first_exponents=22565 exponent_tests=25556 base_tests=4169 divisor_candidates=2 equalities=0
+a=22 near=2366..7415 primes=590 first_exponents=28390 exponent_tests=180954 base_tests=17106 divisor_candidates=2 equalities=0
+a=23 near=2520..7993 primes=639 first_exponents=26933 exponent_tests=62328 base_tests=5848 divisor_candidates=1 equalities=0
+a=24 near=2681..8611 primes=684 first_exponents=33167 exponent_tests=98193 base_tests=10730 divisor_candidates=1 equalities=0
+a=25 near=2848..9272 primes=734 first_exponents=31809 exponent_tests=47558 base_tests=6345 divisor_candidates=1 equalities=0
+a=26 near=3024..9982 primes=795 first_exponents=35179 exponent_tests=75065 base_tests=8914 divisor_candidates=1 equalities=0
+a=27 near=3207..10746 primes=857 first_exponents=37003 exponent_tests=100896 base_tests=10669 divisor_candidates=3 equalities=0
+a=28 near=3398..11570 primes=914 first_exponents=39664 exponent_tests=45692 base_tests=3035 divisor_candidates=1 equalities=0
+a=29 near=3599..12462 primes=984 first_exponents=45582 exponent_tests=76471 base_tests=7077 divisor_candidates=1 equalities=0
+a=30 near=3810..13431 primes=1063 first_exponents=48394 exponent_tests=479335 base_tests=23866 divisor_candidates=2 equalities=0
+a=31 near=4031..14487 primes=1140 first_exponents=47754 exponent_tests=611907 base_tests=17210 divisor_candidates=8 equalities=0
+a=32 near=4264..15643 primes=1239 first_exponents=54880 exponent_tests=237104 base_tests=14122 divisor_candidates=0 equalities=0
+a=33 near=4508..16912 primes=1339 first_exponents=58740 exponent_tests=14257 base_tests=590 divisor_candidates=0 equalities=0
+a=34 near=4766..18313 primes=1459 first_exponents=64695 exponent_tests=310802 base_tests=13020 divisor_candidates=0 equalities=0
+a=35 near=5039..19868 primes=1574 first_exponents=67181 exponent_tests=194215 base_tests=13484 divisor_candidates=1 equalities=0
+a=36 near=5326..21602 primes=1721 first_exponents=69016 exponent_tests=215474 base_tests=14185 divisor_candidates=1 equalities=0
+a=37 near=5631..23550 primes=1879 first_exponents=85229 exponent_tests=169293 base_tests=11022 divisor_candidates=0 equalities=0
+a=38 near=5954..25754 primes=2054 first_exponents=78501 exponent_tests=380370 base_tests=12912 divisor_candidates=2 equalities=0
+a=39 near=6298..28266 primes=2259 first_exponents=91780 exponent_tests=561107 base_tests=18698 divisor_candidates=3 equalities=0
+a=40 near=6663..31157 primes=2497 first_exponents=103495 exponent_tests=114263 base_tests=3942 divisor_candidates=1 equalities=0
+a=41 near=7053..34519 primes=2783 first_exponents=96725 exponent_tests=174455 base_tests=13918 divisor_candidates=1 equalities=0
+a=42 near=7470..38479 primes=3113 first_exponents=119647 exponent_tests=815151 base_tests=34277 divisor_candidates=2 equalities=0
+a=43 near=7916..43210 primes=3513 first_exponents=117437 exponent_tests=205427 base_tests=6954 divisor_candidates=1 equalities=0
+a=44 near=8396..48962 primes=3981 first_exponents=125681 exponent_tests=606351 base_tests=28176 divisor_candidates=0 equalities=0
+a=45 near=8913..56106 primes=4585 first_exponents=148471 exponent_tests=294340 base_tests=17437 divisor_candidates=0 equalities=0
+a=46 near=9470..65217 primes=5344 first_exponents=146709 exponent_tests=1398551 base_tests=38820 divisor_candidates=3 equalities=0
+a=47 near=10075..77237 primes=6350 first_exponents=169862 exponent_tests=716998 base_tests=10345 divisor_candidates=1 equalities=0
+a=48 near=10731..93824 primes=7744 first_exponents=175693 exponent_tests=309747 base_tests=11046 divisor_candidates=2 equalities=0
+a=49 near=11448..118190 primes=9768 first_exponents=201740 exponent_tests=397861 base_tests=23472 divisor_candidates=0 equalities=0
+a=50 near=12232..157486 primes=13020 first_exponents=228336 exponent_tests=2045433 base_tests=78998 divisor_candidates=2 equalities=0
+a=51 near=13095..231490 primes=19002 first_exponents=245915 exponent_tests=847417 base_tests=39266 divisor_candidates=2 equalities=0
+a=52 near=14049..422562 primes=33926 first_exponents=279748 exponent_tests=880434 base_tests=30461 divisor_candidates=2 equalities=0
+a=53 near=15109..2059589 primes=151279 first_exponents=432559 exponent_tests=286027 base_tests=10587 divisor_candidates=1 equalities=0
+a=54 near=16293..196994 primes=15843 first_exponents=315805 exponent_tests=1315291 base_tests=35403 divisor_candidates=2 equalities=0
+a=55 near=17625..311130 primes=24861 first_exponents=357908 exponent_tests=2573151 base_tests=66001 divisor_candidates=6 equalities=0
+a=56 near=19134..705600 primes=54799 first_exponents=419356 exponent_tests=2227845 base_tests=82317 divisor_candidates=0 equalities=0
+a=57 near=20859..268066 primes=21148 first_exponents=482526 exponent_tests=1081346 base_tests=52698 divisor_candidates=0 equalities=0
+a=58 near=22849..503593 primes=39250 first_exponents=567193 exponent_tests=1782106 base_tests=32834 divisor_candidates=0 equalities=0
+a=59 near=25171..3342315 primes=236945 first_exponents=1038157 exponent_tests=2362400 base_tests=87231 divisor_candidates=3 equalities=0
+a=60 near=27913..705600 primes=53924 first_exponents=723982 exponent_tests=3182779 base_tests=105662 divisor_candidates=1 equalities=0
+a=61 near=31204..548554 primes=41847 first_exponents=880955 exponent_tests=715422 base_tests=31525 divisor_candidates=0 equalities=0
+a=62 near=35225..4559261 primes=316021 first_exponents=1628496 exponent_tests=17012170 base_tests=457506 divisor_candidates=14 equalities=0
+a=63 near=40249..5144627 primes=353631 first_exponents=1624710 exponent_tests=15905064 base_tests=156137 divisor_candidates=14 equalities=0
+a=64 near=46705..1170542 primes=85979 first_exponents=1664281 exponent_tests=6736290 base_tests=169331 divisor_candidates=4 equalities=0
+a=65 near=55309..6815063 primes=459228 first_exponents=3900447 exponent_tests=5506432 base_tests=225992 divisor_candidates=2 equalities=0
+a=66 near=67344..2403823 primes=169848 first_exponents=3418017 exponent_tests=24396329 base_tests=623188 divisor_candidates=2 equalities=0
+a=67 near=85376..9814254 primes=644831 first_exponents=7121803 exponent_tests=20366054 base_tests=571425 divisor_candidates=11 equalities=0
+a=68 near=115371..12430570 primes=803592 first_exponents=12515612 exponent_tests=8594953 base_tests=201397 divisor_candidates=0 equalities=0
+a=69 near=175149..16774641 primes=1061785 first_exponents=23450310 exponent_tests=38826994 base_tests=1052457 divisor_candidates=21 equalities=0
+a=70 near=352801..50097600 primes=2976407 first_exponents=71393503 exponent_tests=515085792 base_tests=4719443 divisor_candidates=104 equalities=0
+Least 71, order 72: exponents 1–35
+a=1 high=74..148 primes=13 first_exponents=55 exponent_tests=2 base_tests=2 divisor_candidates=0 equalities=0
+a=2 high=114..228 primes=19 first_exponents=225 exponent_tests=505 base_tests=49 divisor_candidates=0 equalities=0
+a=3 high=157..314 primes=29 first_exponents=456 exponent_tests=541 base_tests=65 divisor_candidates=0 equalities=0
+a=4 high=203..405 primes=33 first_exponents=277 exponent_tests=380 base_tests=55 divisor_candidates=0 equalities=0
+a=5 high=251..502 primes=42 first_exponents=376 exponent_tests=88 base_tests=20 divisor_candidates=0 equalities=0
+a=6 high=303..605 primes=48 first_exponents=452 exponent_tests=2102 base_tests=141 divisor_candidates=0 equalities=0
+a=7 high=358..716 primes=56 first_exponents=373 exponent_tests=507 base_tests=60 divisor_candidates=0 equalities=0
+a=8 high=418..835 primes=65 first_exponents=611 exponent_tests=833 base_tests=57 divisor_candidates=0 equalities=0
+a=9 high=482..963 primes=70 first_exponents=494 exponent_tests=112 base_tests=19 divisor_candidates=0 equalities=0
+a=10 high=551..1101 primes=83 first_exponents=935 exponent_tests=3311 base_tests=243 divisor_candidates=0 equalities=0
+a=11 high=625..1250 primes=90 first_exponents=1385 exponent_tests=1887 base_tests=129 divisor_candidates=0 equalities=0
+a=12 high=706..1412 primes=97 first_exponents=960 exponent_tests=1423 base_tests=112 divisor_candidates=0 equalities=0
+a=13 high=794..1588 primes=112 first_exponents=1200 exponent_tests=617 base_tests=69 divisor_candidates=0 equalities=0
+a=14 high=891..1781 primes=121 first_exponents=1189 exponent_tests=6614 base_tests=356 divisor_candidates=0 equalities=0
+a=15 high=996..1992 primes=133 first_exponents=1245 exponent_tests=4738 base_tests=138 divisor_candidates=0 equalities=0
+a=16 high=1113..2225 primes=145 first_exponents=1571 exponent_tests=5328 base_tests=256 divisor_candidates=0 equalities=0
+a=17 high=1242..2484 primes=164 first_exponents=1818 exponent_tests=927 base_tests=98 divisor_candidates=0 equalities=0
+a=18 high=1386..2771 primes=182 first_exponents=2123 exponent_tests=7707 base_tests=316 divisor_candidates=0 equalities=0
+a=19 high=1547..3094 primes=199 first_exponents=2387 exponent_tests=2070 base_tests=203 divisor_candidates=0 equalities=0
+a=20 high=1729..3458 primes=214 first_exponents=3637 exponent_tests=13197 base_tests=144 divisor_candidates=0 equalities=0
+a=21 high=1936..3872 primes=241 first_exponents=2461 exponent_tests=1698 base_tests=159 divisor_candidates=0 equalities=0
+a=22 high=2174..4348 primes=267 first_exponents=2788 exponent_tests=14060 base_tests=364 divisor_candidates=0 equalities=0
+a=23 high=2450..4900 primes=291 first_exponents=2654 exponent_tests=6350 base_tests=361 divisor_candidates=0 equalities=0
+a=24 high=2774..5547 primes=329 first_exponents=3505 exponent_tests=8752 base_tests=311 divisor_candidates=0 equalities=0
+a=25 high=3159..6318 primes=376 first_exponents=6714 exponent_tests=8566 base_tests=403 divisor_candidates=0 equalities=0
+a=26 high=3625..7250 primes=420 first_exponents=7298 exponent_tests=27845 base_tests=579 divisor_candidates=0 equalities=0
+a=27 high=4201..8402 primes=477 first_exponents=5373 exponent_tests=5973 base_tests=496 divisor_candidates=0 equalities=0
+a=28 high=4930..9860 primes=560 first_exponents=11169 exponent_tests=40653 base_tests=307 divisor_candidates=0 equalities=0
+a=29 high=5883..11766 primes=634 first_exponents=5959 exponent_tests=3294 base_tests=235 divisor_candidates=0 equalities=0
+a=30 high=7182..14363 primes=766 first_exponents=8234 exponent_tests=49747 base_tests=641 divisor_candidates=0 equalities=0
+a=31 high=9056..18111 primes=949 first_exponents=11646 exponent_tests=69654 base_tests=494 divisor_candidates=0 equalities=0
+a=32 high=11996..23992 primes=1229 first_exponents=17355 exponent_tests=39983 base_tests=705 divisor_candidates=0 equalities=0
+a=33 high=17275..34550 primes=1706 first_exponents=27402 exponent_tests=12279 base_tests=825 divisor_candidates=0 equalities=0
+a=34 high=29527..59054 primes=2766 first_exponents=42531 exponent_tests=119640 base_tests=785 divisor_candidates=0 equalities=0
+a=35 high=89425..178850 primes=7573 first_exponents=104111 exponent_tests=2091 base_tests=215 divisor_candidates=0 equalities=0
+a=1 near=149..398 primes=44 first_exponents=2036 exponent_tests=1278 base_tests=1192 divisor_candidates=0 equalities=0
+a=2 near=229..622 primes=65 first_exponents=2118 exponent_tests=4074 base_tests=6279 divisor_candidates=0 equalities=0
+a=3 near=315..864 primes=85 first_exponents=2873 exponent_tests=2509 base_tests=2608 divisor_candidates=0 equalities=0
+a=4 near=406..1128 primes=109 first_exponents=5326 exponent_tests=6932 base_tests=4192 divisor_candidates=0 equalities=0
+a=5 near=503..1416 primes=128 first_exponents=4156 exponent_tests=1389 base_tests=1350 divisor_candidates=0 equalities=0
+a=6 near=606..1733 primes=160 first_exponents=6080 exponent_tests=24874 base_tests=12020 divisor_candidates=0 equalities=0
+a=7 near=717..2081 primes=186 first_exponents=7665 exponent_tests=20933 base_tests=6862 divisor_candidates=0 equalities=0
+a=8 near=836..2467 primes=220 first_exponents=8020 exponent_tests=15898 base_tests=6708 divisor_candidates=0 equalities=0
+a=9 near=964..2896 primes=256 first_exponents=10609 exponent_tests=8728 base_tests=3811 divisor_candidates=0 equalities=0
+a=10 near=1102..3378 primes=292 first_exponents=10144 exponent_tests=44109 base_tests=8765 divisor_candidates=0 equalities=0
+a=11 near=1251..3920 primes=339 first_exponents=12329 exponent_tests=15865 base_tests=2604 divisor_candidates=3 equalities=0
+a=12 near=1413..4537 primes=392 first_exponents=14633 exponent_tests=27230 base_tests=4551 divisor_candidates=0 equalities=0
+a=13 near=1589..5245 primes=447 first_exponents=17418 exponent_tests=13978 base_tests=1891 divisor_candidates=0 equalities=0
+a=14 near=1782..6064 primes=515 first_exponents=17618 exponent_tests=124841 base_tests=9668 divisor_candidates=0 equalities=0
+a=15 near=1993..7024 primes=603 first_exponents=21684 exponent_tests=119097 base_tests=5627 divisor_candidates=4 equalities=0
+a=16 near=2226..8165 primes=693 first_exponents=25349 exponent_tests=75577 base_tests=6286 divisor_candidates=0 equalities=0
+a=17 near=2485..9542 primes=814 first_exponents=25266 exponent_tests=19777 base_tests=2544 divisor_candidates=0 equalities=0
+a=18 near=2772..11238 primes=954 first_exponents=30700 exponent_tests=169855 base_tests=11601 divisor_candidates=0 equalities=0
+a=19 near=3095..13378 primes=1144 first_exponents=35423 exponent_tests=41232 base_tests=5415 divisor_candidates=0 equalities=0
+a=20 near=3459..16162 primes=1396 first_exponents=39953 exponent_tests=120466 base_tests=7895 divisor_candidates=0 equalities=0
+a=21 near=3873..19935 primes=1717 first_exponents=48027 exponent_tests=45230 base_tests=3889 divisor_candidates=0 equalities=0
+a=22 near=4349..25333 primes=2200 first_exponents=56398 exponent_tests=410206 base_tests=22307 divisor_candidates=2 equalities=0
+a=23 near=4901..33698 primes=2954 first_exponents=70929 exponent_tests=273721 base_tests=12812 divisor_candidates=1 equalities=0
+a=24 near=5548..48403 primes=4246 first_exponents=79026 exponent_tests=281179 base_tests=13717 divisor_candidates=1 equalities=0
+a=25 near=6319..81047 primes=7112 first_exponents=100580 exponent_tests=100047 base_tests=8038 divisor_candidates=0 equalities=0
+a=26 near=7251..215818 primes=18344 first_exponents=123547 exponent_tests=469325 base_tests=34059 divisor_candidates=1 equalities=0
+a=27 near=8403..101167 primes=8638 first_exponents=142872 exponent_tests=303260 base_tests=20104 divisor_candidates=2 equalities=0
+a=28 near=9861..357700 primes=29363 first_exponents=182078 exponent_tests=690520 base_tests=32971 divisor_candidates=1 equalities=0
+a=29 near=11767..256517 primes=21156 first_exponents=280939 exponent_tests=301245 base_tests=17363 divisor_candidates=0 equalities=0
+a=30 near=14364..357700 primes=28897 first_exponents=341213 exponent_tests=3543174 base_tests=120231 divisor_candidates=3 equalities=0
+a=31 near=18112..2129562 primes=155778 first_exponents=788872 exponent_tests=5800610 base_tests=107475 divisor_candidates=7 equalities=0
+a=32 near=23993..587534 primes=45501 first_exponents=791280 exponent_tests=2744660 base_tests=115303 divisor_candidates=0 equalities=0
+a=33 near=34551..1176948 primes=87568 first_exponents=1630996 exponent_tests=1279839 base_tests=99114 divisor_candidates=0 equalities=0
+a=34 near=59055..5092677 primes=348526 first_exponents=5657182 exponent_tests=26662068 base_tests=803103 divisor_candidates=13 equalities=0
+a=35 near=178851..25754400 primes=1593851 first_exponents=37844022 exponent_tests=48502121 base_tests=992917 divisor_candidates=43 equalities=0
+Least 71, order 73: exponents 1–23
+a=1 high=76..152 primes=15 first_exponents=204 exponent_tests=147 base_tests=26 divisor_candidates=0 equalities=0
+a=2 high=119..238 primes=21 first_exponents=135 exponent_tests=162 base_tests=47 divisor_candidates=0 equalities=0
+a=3 high=167..333 primes=29 first_exponents=226 exponent_tests=133 base_tests=15 divisor_candidates=0 equalities=0
+a=4 high=219..438 primes=37 first_exponents=281 exponent_tests=240 base_tests=43 divisor_candidates=0 equalities=0
+a=5 high=277..554 primes=43 first_exponents=259 exponent_tests=70 base_tests=18 divisor_candidates=0 equalities=0
+a=6 high=342..683 primes=56 first_exponents=1573 exponent_tests=10526 base_tests=553 divisor_candidates=0 equalities=0
+a=7 high=414..828 primes=64 first_exponents=1355 exponent_tests=6485 base_tests=316 divisor_candidates=0 equalities=0
+a=8 high=496..991 primes=73 first_exponents=88764 exponent_tests=354393 base_tests=165 divisor_candidates=0 equalities=0
+a=9 high=588..1176 primes=86 first_exponents=761 exponent_tests=472 base_tests=57 divisor_candidates=0 equalities=0
+a=10 high=694..1388 primes=96 first_exponents=780 exponent_tests=1603 base_tests=104 divisor_candidates=0 equalities=0
+a=11 high=817..1633 primes=117 first_exponents=1268 exponent_tests=1679 base_tests=227 divisor_candidates=0 equalities=0
+a=12 high=961..1921 primes=131 first_exponents=1187 exponent_tests=919 base_tests=168 divisor_candidates=0 equalities=0
+a=13 high=1132..2263 primes=146 first_exponents=1213 exponent_tests=494 base_tests=41 divisor_candidates=0 equalities=0
+a=14 high=1338..2675 primes=170 first_exponents=2122 exponent_tests=16405 base_tests=797 divisor_candidates=0 equalities=0
+a=15 high=1591..3182 primes=200 first_exponents=3166 exponent_tests=25183 base_tests=479 divisor_candidates=0 equalities=0
+a=16 high=1911..3821 primes=238 first_exponents=8651 exponent_tests=28237 base_tests=163 divisor_candidates=0 equalities=0
+a=17 high=2326..4652 primes=285 first_exponents=6134 exponent_tests=9074 base_tests=432 divisor_candidates=0 equalities=0
+a=18 high=2887..5774 primes=340 first_exponents=3026 exponent_tests=4867 base_tests=141 divisor_candidates=0 equalities=0
+a=19 high=3689..7377 primes=424 first_exponents=4575 exponent_tests=3824 base_tests=551 divisor_candidates=0 equalities=0
+a=20 high=4925..9850 primes=557 first_exponents=6863 exponent_tests=14354 base_tests=666 divisor_candidates=0 equalities=0
+a=21 high=7085..14169 primes=758 first_exponents=9543 exponent_tests=7357 base_tests=476 divisor_candidates=0 equalities=0
+a=22 high=11813..23625 primes=1213 first_exponents=17406 exponent_tests=43086 base_tests=1001 divisor_candidates=0 equalities=0
+a=23 high=30428..60855 primes=2845 first_exponents=34275 exponent_tests=8078 base_tests=147 divisor_candidates=0 equalities=0
+a=1 near=153..412 primes=44 first_exponents=1351 exponent_tests=526 base_tests=1253 divisor_candidates=1 equalities=0
+a=2 near=239..657 primes=68 first_exponents=2551 exponent_tests=6687 base_tests=7739 divisor_candidates=0 equalities=0
+a=3 near=334..935 primes=91 first_exponents=3147 exponent_tests=2625 base_tests=2478 divisor_candidates=0 equalities=0
+a=4 near=439..1254 primes=120 first_exponents=4143 exponent_tests=5274 base_tests=3716 divisor_candidates=0 equalities=0
+a=5 near=555..1623 primes=156 first_exponents=5936 exponent_tests=3740 base_tests=1667 divisor_candidates=0 equalities=0
+a=6 near=684..2054 primes=186 first_exponents=5634 exponent_tests=25087 base_tests=12446 divisor_candidates=0 equalities=0
+a=7 near=829..2566 primes=231 first_exponents=8003 exponent_tests=21132 base_tests=7995 divisor_candidates=1 equalities=0
+a=8 near=992..3183 primes=283 first_exponents=9750 exponent_tests=19704 base_tests=6032 divisor_candidates=0 equalities=0
+a=9 near=1177..3940 primes=353 first_exponents=12567 exponent_tests=12843 base_tests=2357 divisor_candidates=0 equalities=0
+a=10 near=1389..4892 primes=433 first_exponents=13564 exponent_tests=42695 base_tests=3920 divisor_candidates=1 equalities=0
+a=11 near=1634..6126 primes=540 first_exponents=15367 exponent_tests=27628 base_tests=3593 divisor_candidates=0 equalities=0
+a=12 near=1922..7788 primes=692 first_exponents=22210 exponent_tests=27461 base_tests=4004 divisor_candidates=0 equalities=0
+a=13 near=2264..10147 primes=910 first_exponents=25567 exponent_tests=18984 base_tests=1852 divisor_candidates=1 equalities=0
+a=14 near=2676..13760 primes=1241 first_exponents=33902 exponent_tests=328497 base_tests=23835 divisor_candidates=1 equalities=0
+a=15 near=3183..19988 primes=1809 first_exponents=40657 exponent_tests=282315 base_tests=12654 divisor_candidates=4 equalities=0
+a=16 near=3822..33275 primes=3032 first_exponents=51871 exponent_tests=111137 base_tests=6998 divisor_candidates=0 equalities=0
+a=17 near=4653..81330 primes=7328 first_exponents=71413 exponent_tests=77538 base_tests=8481 divisor_candidates=0 equalities=0
+a=18 near=5775..69240 primes=6119 first_exponents=93166 exponent_tests=334019 base_tests=17557 divisor_candidates=0 equalities=0
+a=19 near=7378..93775 primes=8111 first_exponents=148262 exponent_tests=206866 base_tests=26470 divisor_candidates=2 equalities=0
+a=20 near=9851..241733 primes=20151 first_exponents=221965 exponent_tests=799302 base_tests=46857 divisor_candidates=1 equalities=0
+a=21 near=14170..1480305 primes=111104 first_exponents=530559 exponent_tests=632630 base_tests=51030 divisor_candidates=7 equalities=0
+a=22 near=23626..769827 primes=59093 first_exponents=1088321 exponent_tests=5208750 base_tests=218786 divisor_candidates=4 equalities=0
+a=23 near=60856..17404800 primes=1109491 first_exponents=8470293 exponent_tests=13527354 base_tests=325903 divisor_candidates=22 equalities=0
+Least 71, order 74: exponents 1–17
+a=1 high=78..156 primes=15 first_exponents=79 exponent_tests=11 base_tests=6 divisor_candidates=0 equalities=0
+a=2 high=125..249 primes=23 first_exponents=123 exponent_tests=91 base_tests=21 divisor_candidates=0 equalities=0
+a=3 high=178..355 primes=31 first_exponents=326 exponent_tests=434 base_tests=73 divisor_candidates=0 equalities=0
+a=4 high=238..476 primes=40 first_exponents=264 exponent_tests=173 base_tests=17 divisor_candidates=0 equalities=0
+a=5 high=308..616 primes=49 first_exponents=469 exponent_tests=78 base_tests=4 divisor_candidates=0 equalities=0
+a=6 high=390..780 primes=60 first_exponents=465 exponent_tests=1096 base_tests=125 divisor_candidates=0 equalities=0
+a=7 high=488..975 primes=71 first_exponents=697 exponent_tests=1615 base_tests=146 divisor_candidates=0 equalities=0
+a=8 high=605..1209 primes=87 first_exponents=661 exponent_tests=1004 base_tests=105 divisor_candidates=0 equalities=0
+a=9 high=749..1497 primes=106 first_exponents=1399 exponent_tests=934 base_tests=76 divisor_candidates=0 equalities=0
+a=10 high=930..1859 primes=125 first_exponents=836 exponent_tests=1461 base_tests=106 divisor_candidates=0 equalities=0
+a=11 high=1164..2328 primes=152 first_exponents=1222 exponent_tests=911 base_tests=86 divisor_candidates=0 equalities=0
+a=12 high=1480..2960 primes=193 first_exponents=2744 exponent_tests=1752 base_tests=52 divisor_candidates=0 equalities=0
+a=13 high=1928..3856 primes=242 first_exponents=3860 exponent_tests=4857 base_tests=431 divisor_candidates=0 equalities=0
+a=14 high=2615..5230 primes=315 first_exponents=3786 exponent_tests=17789 base_tests=239 divisor_candidates=0 equalities=0
+a=15 high=3798..7596 primes=437 first_exponents=7251 exponent_tests=33966 base_tests=516 divisor_candidates=0 equalities=0
+a=16 high=6323..12646 primes=688 first_exponents=9684 exponent_tests=14603 base_tests=417 divisor_candidates=0 equalities=0
+a=17 high=15456..30911 primes=1528 first_exponents=163138 exponent_tests=100039 base_tests=208 divisor_candidates=0 equalities=0
+a=1 near=157..426 primes=46 first_exponents=3070 exponent_tests=3157 base_tests=1504 divisor_candidates=0 equalities=0
+a=2 near=250..695 primes=72 first_exponents=2990 exponent_tests=8944 base_tests=6915 divisor_candidates=0 equalities=0
+a=3 near=356..1016 primes=99 first_exponents=3243 exponent_tests=4933 base_tests=3585 divisor_candidates=0 equalities=0
+a=4 near=477..1407 primes=131 first_exponents=4871 exponent_tests=9680 base_tests=4661 divisor_candidates=1 equalities=0
+a=5 near=617..1891 primes=178 first_exponents=6835 exponent_tests=1891 base_tests=901 divisor_candidates=0 equalities=0
+a=6 near=781..2507 primes=231 first_exponents=7323 exponent_tests=30249 base_tests=10641 divisor_candidates=1 equalities=0
+a=7 near=976..3319 primes=303 first_exponents=9245 exponent_tests=28482 base_tests=6736 divisor_candidates=1 equalities=0
+a=8 near=1210..4435 primes=405 first_exponents=13093 exponent_tests=36516 base_tests=4137 divisor_candidates=0 equalities=0
+a=9 near=1498..6066 primes=552 first_exponents=15563 exponent_tests=10651 base_tests=1573 divisor_candidates=0 equalities=0
+a=10 near=1860..8679 primes=797 first_exponents=22296 exponent_tests=99234 base_tests=8381 divisor_candidates=0 equalities=0
+a=11 near=2329..13537 primes=1259 first_exponents=30662 exponent_tests=54697 base_tests=5256 divisor_candidates=1 equalities=0
+a=12 near=2961..25720 primes=2406 first_exponents=36625 exponent_tests=23430 base_tests=1572 divisor_candidates=0 equalities=0
+a=13 near=3857..112459 primes=10126 first_exponents=65881 exponent_tests=77995 base_tests=10282 divisor_candidates=2 equalities=0
+a=14 near=5231..183750 primes=15950 first_exponents=92275 exponent_tests=546149 base_tests=36492 divisor_candidates=2 equalities=0
+a=15 near=7597..183750 primes=15679 first_exponents=171178 exponent_tests=1058937 base_tests=48283 divisor_candidates=8 equalities=0
+a=16 near=12647..296217 primes=24196 first_exponents=412271 exponent_tests=1039848 base_tests=62117 divisor_candidates=1 equalities=0
+a=17 near=30912..1912771 primes=139584 first_exponents=2578847 exponent_tests=1624446 base_tests=109154 divisor_candidates=3 equalities=0
+Least 71, order 75: exponents 1–14
+a=1 high=81..161 primes=15 first_exponents=92 exponent_tests=14 base_tests=4 divisor_candidates=0 equalities=0
+a=2 high=131..261 primes=24 first_exponents=157 exponent_tests=184 base_tests=63 divisor_candidates=0 equalities=0
+a=3 high=190..379 primes=33 first_exponents=930 exponent_tests=1056 base_tests=74 divisor_candidates=0 equalities=0
+a=4 high=260..520 primes=42 first_exponents=234 exponent_tests=122 base_tests=32 divisor_candidates=0 equalities=0
+a=5 high=346..692 primes=57 first_exponents=744 exponent_tests=373 base_tests=136 divisor_candidates=0 equalities=0
+a=6 high=453..906 primes=67 first_exponents=396 exponent_tests=508 base_tests=112 divisor_candidates=0 equalities=0
+a=7 high=590..1179 primes=86 first_exponents=617 exponent_tests=1119 base_tests=156 divisor_candidates=0 equalities=0
+a=8 high=770..1540 primes=106 first_exponents=832 exponent_tests=441 base_tests=18 divisor_candidates=0 equalities=0
+a=9 high=1020..2040 primes=138 first_exponents=2342 exponent_tests=3123 base_tests=156 divisor_candidates=0 equalities=0
+a=10 high=1389..2777 primes=183 first_exponents=14282 exponent_tests=64458 base_tests=198 divisor_candidates=0 equalities=0
+a=11 high=1986..3972 primes=250 first_exponents=2815 exponent_tests=3379 base_tests=393 divisor_candidates=0 equalities=0
+a=12 high=3123..6246 primes=366 first_exponents=3579 exponent_tests=2051 base_tests=202 divisor_candidates=0 equalities=0
+a=13 high=6134..12267 primes=666 first_exponents=8998 exponent_tests=1930 base_tests=86 divisor_candidates=0 equalities=0
+a=14 high=37240..74480 primes=3402 first_exponents=42051 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=162..440 primes=48 first_exponents=1697 exponent_tests=919 base_tests=1295 divisor_candidates=0 equalities=0
+a=2 near=262..736 primes=75 first_exponents=3762 exponent_tests=10091 base_tests=7991 divisor_candidates=0 equalities=0
+a=3 near=380..1110 primes=111 first_exponents=3751 exponent_tests=2306 base_tests=1797 divisor_candidates=1 equalities=0
+a=4 near=521..1596 primes=153 first_exponents=5380 exponent_tests=7797 base_tests=4157 divisor_candidates=1 equalities=0
+a=5 near=693..2254 primes=210 first_exponents=5848 exponent_tests=3105 base_tests=1124 divisor_candidates=0 equalities=0
+a=6 near=907..3193 primes=298 first_exponents=9439 exponent_tests=46765 base_tests=10440 divisor_candidates=1 equalities=0
+a=7 near=1180..4645 primes=434 first_exponents=12650 exponent_tests=45540 base_tests=4745 divisor_candidates=1 equalities=0
+a=8 near=1541..7188 primes=676 first_exponents=18844 exponent_tests=25511 base_tests=2254 divisor_candidates=0 equalities=0
+a=9 near=2041..12786 primes=1215 first_exponents=24941 exponent_tests=23961 base_tests=2998 divisor_candidates=0 equalities=0
+a=10 near=2778..35237 primes=3350 first_exponents=40884 exponent_tests=116801 base_tests=7893 divisor_candidates=0 equalities=0
+a=11 near=3973..68225 primes=6242 first_exponents=66536 exponent_tests=123725 base_tests=14203 divisor_candidates=1 equalities=0
+a=12 near=6247..148960 primes=12943 first_exponents=143286 exponent_tests=184666 base_tests=19264 divisor_candidates=0 equalities=0
+a=13 near=12268..962510 primes=74342 first_exponents=691683 exponent_tests=187930 base_tests=13145 divisor_candidates=1 equalities=0
+a=14 near=74481..13609527 primes=878962 first_exponents=11328529 exponent_tests=49169034 base_tests=1898295 divisor_candidates=56 equalities=0
+Least 71, order 76: exponents 1–11
+a=1 high=83..165 primes=16 first_exponents=121 exponent_tests=17 base_tests=5 divisor_candidates=0 equalities=0
+a=2 high=137..273 primes=26 first_exponents=260 exponent_tests=529 base_tests=122 divisor_candidates=0 equalities=0
+a=3 high=203..406 primes=33 first_exponents=257 exponent_tests=104 base_tests=10 divisor_candidates=0 equalities=0
+a=4 high=286..572 primes=44 first_exponents=837 exponent_tests=1394 base_tests=93 divisor_candidates=0 equalities=0
+a=5 high=394..787 primes=61 first_exponents=6199 exponent_tests=14215 base_tests=68 divisor_candidates=0 equalities=0
+a=6 high=538..1075 primes=81 first_exponents=758 exponent_tests=2627 base_tests=294 divisor_candidates=0 equalities=0
+a=7 high=741..1482 primes=103 first_exponents=1745 exponent_tests=4157 base_tests=214 divisor_candidates=0 equalities=0
+a=8 high=1051..2101 primes=141 first_exponents=2223 exponent_tests=4114 base_tests=110 divisor_candidates=0 equalities=0
+a=9 high=1577..3154 primes=198 first_exponents=1428 exponent_tests=283 base_tests=31 divisor_candidates=0 equalities=0
+a=10 high=2674..5348 primes=320 first_exponents=3787 exponent_tests=6891 base_tests=243 divisor_candidates=0 equalities=0
+a=11 high=6359..12717 primes=691 first_exponents=9036 exponent_tests=3502 base_tests=203 divisor_candidates=0 equalities=0
+a=1 near=166..455 primes=49 first_exponents=1897 exponent_tests=904 base_tests=861 divisor_candidates=1 equalities=0
+a=2 near=274..782 primes=79 first_exponents=2573 exponent_tests=7302 base_tests=8047 divisor_candidates=0 equalities=0
+a=3 near=407..1220 primes=120 first_exponents=4029 exponent_tests=2638 base_tests=1706 divisor_candidates=0 equalities=0
+a=4 near=573..1837 primes=177 first_exponents=5548 exponent_tests=6955 base_tests=4457 divisor_candidates=0 equalities=0
+a=5 near=788..2771 primes=265 first_exponents=7417 exponent_tests=5801 base_tests=2023 divisor_candidates=2 equalities=0
+a=6 near=1076..4352 primes=414 first_exponents=11791 exponent_tests=54626 base_tests=10349 divisor_candidates=1 equalities=0
+a=7 near=1483..7607 primes=733 first_exponents=17364 exponent_tests=33598 base_tests=3074 divisor_candidates=2 equalities=0
+a=8 near=2102..18183 primes=1766 first_exponents=27148 exponent_tests=46690 base_tests=5641 divisor_candidates=0 equalities=0
+a=9 near=3155..37356 primes=3508 first_exponents=51496 exponent_tests=28538 base_tests=2355 divisor_candidates=0 equalities=0
+a=10 near=5349..125766 primes=11094 first_exponents=123093 exponent_tests=355675 base_tests=31056 divisor_candidates=0 equalities=0
+a=11 near=12718..9055200 primes=604349 first_exponents=1747980 exponent_tests=563141 base_tests=48710 divisor_candidates=5 equalities=0
+Least 71, order 77: exponents 1–10
+a=1 high=85..170 primes=16 first_exponents=115 exponent_tests=25 base_tests=9 divisor_candidates=0 equalities=0
+a=2 high=143..286 primes=27 first_exponents=245 exponent_tests=405 base_tests=75 divisor_candidates=0 equalities=0
+a=3 high=218..435 primes=37 first_exponents=398 exponent_tests=313 base_tests=30 divisor_candidates=0 equalities=0
+a=4 high=317..633 primes=50 first_exponents=567 exponent_tests=750 base_tests=45 divisor_candidates=0 equalities=0
+a=5 high=454..907 primes=68 first_exponents=2282 exponent_tests=1589 base_tests=186 divisor_candidates=0 equalities=0
+a=6 high=657..1313 primes=95 first_exponents=1075 exponent_tests=3149 base_tests=260 divisor_candidates=0 equalities=0
+a=7 high=988..1976 primes=132 first_exponents=1364 exponent_tests=3166 base_tests=183 divisor_candidates=0 equalities=0
+a=8 high=1627..3254 primes=202 first_exponents=3384 exponent_tests=6257 base_tests=62 divisor_candidates=0 equalities=0
+a=9 high=3370..6740 primes=395 first_exponents=5442 exponent_tests=3054 base_tests=221 divisor_candidates=0 equalities=0
+a=10 high=27300..54600 primes=2567 first_exponents=32290 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=171..471 primes=52 first_exponents=1676 exponent_tests=849 base_tests=1308 divisor_candidates=0 equalities=0
+a=2 near=287..832 primes=84 first_exponents=2361 exponent_tests=4830 base_tests=6730 divisor_candidates=2 equalities=0
+a=3 near=436..1350 primes=133 first_exponents=4688 exponent_tests=4220 base_tests=2555 divisor_candidates=0 equalities=0
+a=4 near=634..2153 primes=210 first_exponents=6349 exponent_tests=8917 base_tests=3940 divisor_candidates=0 equalities=0
+a=5 near=908..3570 primes=344 first_exponents=10487 exponent_tests=3378 base_tests=590 divisor_candidates=0 equalities=0
+a=6 near=1314..6734 primes=654 first_exponents=14569 exponent_tests=65601 base_tests=6502 divisor_candidates=2 equalities=0
+a=7 near=1977..20082 primes=1972 first_exponents=27562 exponent_tests=87729 base_tests=6927 divisor_candidates=2 equalities=0
+a=8 near=3255..109200 primes=9924 first_exponents=58398 exponent_tests=109579 base_tests=10862 divisor_candidates=0 equalities=0
+a=9 near=6741..517263 primes=41978 first_exponents=234280 exponent_tests=175449 base_tests=14401 divisor_candidates=1 equalities=0
+a=10 near=54601..15615600 primes=1002363 first_exponents=10222149 exponent_tests=11806078 base_tests=521178 divisor_candidates=12 equalities=0
+Least 71, order 78: exponents 1–8
+a=1 high=88..175 primes=17 first_exponents=144 exponent_tests=30 base_tests=8 divisor_candidates=0 equalities=0
+a=2 high=151..301 primes=27 first_exponents=140 exponent_tests=134 base_tests=23 divisor_candidates=0 equalities=0
+a=3 high=235..469 primes=40 first_exponents=502 exponent_tests=400 base_tests=48 divisor_candidates=0 equalities=0
+a=4 high=353..706 primes=56 first_exponents=411 exponent_tests=636 base_tests=48 divisor_candidates=0 equalities=0
+a=5 high=533..1066 primes=80 first_exponents=1033 exponent_tests=370 base_tests=63 divisor_candidates=0 equalities=0
+a=6 high=837..1674 primes=118 first_exponents=1373 exponent_tests=4375 base_tests=145 divisor_candidates=0 equalities=0
+a=7 high=1464..2927 primes=191 first_exponents=92860 exponent_tests=329385 base_tests=378 divisor_candidates=0 equalities=0
+a=8 high=3498..6995 primes=411 first_exponents=5536 exponent_tests=7052 base_tests=190 divisor_candidates=0 equalities=0
+a=1 near=176..487 primes=53 first_exponents=1722 exponent_tests=679 base_tests=1134 divisor_candidates=0 equalities=0
+a=2 near=302..888 primes=92 first_exponents=2766 exponent_tests=7350 base_tests=6452 divisor_candidates=1 equalities=0
+a=3 near=470..1506 primes=148 first_exponents=4210 exponent_tests=3473 base_tests=2756 divisor_candidates=0 equalities=0
+a=4 near=707..2588 primes=250 first_exponents=6451 exponent_tests=10703 base_tests=4578 divisor_candidates=1 equalities=0
+a=5 near=1067..4965 primes=484 first_exponents=11320 exponent_tests=3621 base_tests=805 divisor_candidates=0 equalities=0
+a=6 near=1675..14432 primes=1429 first_exponents=21748 exponent_tests=109968 base_tests=10560 divisor_candidates=1 equalities=0
+a=7 near=2928..96775 primes=8893 first_exponents=52621 exponent_tests=139349 base_tests=10054 divisor_candidates=2 equalities=0
+a=8 near=6996..6967800 primes=473717 first_exponents=1156187 exponent_tests=438301 base_tests=36139 divisor_candidates=0 equalities=0
+Least 71, order 79: exponents 1–7
+a=1 high=90..180 primes=17 first_exponents=210 exponent_tests=169 base_tests=19 divisor_candidates=0 equalities=0
+a=2 high=158..316 primes=28 first_exponents=269 exponent_tests=623 base_tests=120 divisor_candidates=0 equalities=0
+a=3 high=254..507 primes=42 first_exponents=354 exponent_tests=150 base_tests=22 divisor_candidates=0 equalities=0
+a=4 high=399..797 primes=61 first_exponents=11439 exponent_tests=30632 base_tests=96 divisor_candidates=0 equalities=0
+a=5 high=643..1285 primes=92 first_exponents=1216 exponent_tests=543 base_tests=74 divisor_candidates=0 equalities=0
+a=6 high=1144..2288 primes=151 first_exponents=2428 exponent_tests=10400 base_tests=272 divisor_candidates=0 equalities=0
+a=7 high=2756..5511 primes=326 first_exponents=4802 exponent_tests=8664 base_tests=405 divisor_candidates=0 equalities=0
+a=1 near=181..504 primes=55 first_exponents=2664 exponent_tests=2511 base_tests=1589 divisor_candidates=0 equalities=0
+a=2 near=317..949 primes=96 first_exponents=2529 exponent_tests=6001 base_tests=6638 divisor_candidates=1 equalities=0
+a=3 near=508..1698 primes=169 first_exponents=4460 exponent_tests=2272 base_tests=2020 divisor_candidates=0 equalities=0
+a=4 near=798..3222 primes=317 first_exponents=8848 exponent_tests=10763 base_tests=4023 divisor_candidates=1 equalities=0
+a=5 near=1286..8020 primes=802 first_exponents=16177 exponent_tests=7916 base_tests=1632 divisor_candidates=0 equalities=0
+a=6 near=2289..26770 primes=2597 first_exponents=37161 exponent_tests=179790 base_tests=19174 divisor_candidates=0 equalities=0
+a=7 near=5512..373827 primes=31081 first_exponents=189503 exponent_tests=478123 base_tests=38987 divisor_candidates=3 equalities=0
+Least 71, order 80: exponents 1–7
+a=1 high=93..185 primes=18 first_exponents=123 exponent_tests=31 base_tests=7 divisor_candidates=0 equalities=0
+a=2 high=166..332 primes=29 first_exponents=325 exponent_tests=1173 base_tests=86 divisor_candidates=0 equalities=0
+a=3 high=276..551 primes=43 first_exponents=338 exponent_tests=250 base_tests=38 divisor_candidates=0 equalities=0
+a=4 high=455..910 primes=68 first_exponents=641 exponent_tests=1185 base_tests=104 divisor_candidates=0 equalities=0
+a=5 high=805..1609 primes=115 first_exponents=31556 exponent_tests=19830 base_tests=27 divisor_candidates=0 equalities=0
+a=6 high=1781..3561 primes=224 first_exponents=3740 exponent_tests=14735 base_tests=504 divisor_candidates=0 equalities=0
+a=7 high=19845..39690 primes=1927 first_exponents=21752 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=186..522 primes=56 first_exponents=1791 exponent_tests=890 base_tests=2032 divisor_candidates=0 equalities=0
+a=2 near=333..1018 primes=103 first_exponents=3154 exponent_tests=7889 base_tests=6355 divisor_candidates=0 equalities=0
+a=3 near=552..1939 primes=194 first_exponents=7590 exponent_tests=6184 base_tests=3618 divisor_candidates=0 equalities=0
+a=4 near=911..4233 primes=425 first_exponents=10527 exponent_tests=22069 base_tests=5808 divisor_candidates=0 equalities=0
+a=5 near=1610..20053 primes=2014 first_exponents=23288 exponent_tests=7792 base_tests=851 divisor_candidates=0 equalities=0
+a=6 near=3562..79380 primes=7280 first_exponents=79642 exponent_tests=415879 base_tests=41036 divisor_candidates=3 equalities=0
+a=7 near=39691..5715360 primes=390423 first_exponents=6775555 exponent_tests=9229159 base_tests=533003 divisor_candidates=34 equalities=0
+Least 71, order 81: exponents 1–6
+a=1 high=95..190 primes=18 first_exponents=76 exponent_tests=3 base_tests=3 divisor_candidates=0 equalities=0
+a=2 high=175..350 primes=30 first_exponents=488 exponent_tests=1903 base_tests=101 divisor_candidates=0 equalities=0
+a=3 high=301..601 primes=48 first_exponents=1342 exponent_tests=3398 base_tests=284 divisor_candidates=0 equalities=0
+a=4 high=528..1056 primes=78 first_exponents=796 exponent_tests=983 base_tests=43 divisor_candidates=0 equalities=0
+a=5 high=1066..2131 primes=142 first_exponents=5669 exponent_tests=5219 base_tests=132 divisor_candidates=0 equalities=0
+a=6 high=3896..7791 primes=447 first_exponents=4803 exponent_tests=5306 base_tests=118 divisor_candidates=0 equalities=0
+a=1 near=191..541 primes=58 first_exponents=2313 exponent_tests=1052 base_tests=1421 divisor_candidates=0 equalities=0
+a=2 near=351..1096 primes=113 first_exponents=4978 exponent_tests=11581 base_tests=6908 divisor_candidates=0 equalities=0
+a=3 near=602..2250 primes=224 first_exponents=6538 exponent_tests=7542 base_tests=3679 divisor_candidates=0 equalities=0
+a=4 near=1057..6101 primes=619 first_exponents=13399 exponent_tests=20286 base_tests=3169 divisor_candidates=0 equalities=0
+a=5 near=2132..35194 primes=3430 first_exponents=34348 exponent_tests=14747 base_tests=2968 divisor_candidates=1 equalities=0
+a=6 near=7792..937533 primes=73022 first_exponents=469321 exponent_tests=1260509 base_tests=102575 divisor_candidates=2 equalities=0
+Least 71, order 82: exponents 1–5
+a=1 high=98..196 primes=19 first_exponents=149 exponent_tests=14 base_tests=0 divisor_candidates=0 equalities=0
+a=2 high=185..369 primes=31 first_exponents=303 exponent_tests=762 base_tests=139 divisor_candidates=0 equalities=0
+a=3 high=330..660 primes=54 first_exponents=766 exponent_tests=802 base_tests=47 divisor_candidates=0 equalities=0
+a=4 high=627..1253 primes=90 first_exponents=868 exponent_tests=672 base_tests=51 divisor_candidates=0 equalities=0
+a=5 high=1560..3120 primes=198 first_exponents=2424 exponent_tests=864 base_tests=48 divisor_candidates=0 equalities=0
+a=1 near=197..561 primes=58 first_exponents=3551 exponent_tests=4893 base_tests=1276 divisor_candidates=0 equalities=0
+a=2 near=370..1184 primes=121 first_exponents=3936 exponent_tests=13228 base_tests=7536 divisor_candidates=0 equalities=0
+a=3 near=661..2667 primes=266 first_exponents=6292 exponent_tests=3863 base_tests=2373 divisor_candidates=0 equalities=0
+a=4 near=1254..10716 primes=1102 first_exponents=15908 exponent_tests=21986 base_tests=3461 divisor_candidates=0 equalities=0
+a=5 near=3121..67783 primes=6308 first_exponents=72205 exponent_tests=35923 base_tests=3112 divisor_candidates=0 equalities=0
+Least 71, order 83: exponents 1–5
+a=1 high=101..202 primes=21 first_exponents=184 exponent_tests=57 base_tests=7 divisor_candidates=0 equalities=0
+a=2 high=195..390 primes=33 first_exponents=485 exponent_tests=1678 base_tests=111 divisor_candidates=0 equalities=0
+a=3 high=365..730 primes=57 first_exponents=503 exponent_tests=254 base_tests=20 divisor_candidates=0 equalities=0
+a=4 high=766..1532 primes=107 first_exponents=1763 exponent_tests=2576 base_tests=66 divisor_candidates=0 equalities=0
+a=5 high=2852..5703 primes=337 first_exponents=4680 exponent_tests=556 base_tests=49 divisor_candidates=0 equalities=0
+a=1 near=203..581 primes=60 first_exponents=1660 exponent_tests=532 base_tests=1331 divisor_candidates=0 equalities=0
+a=2 near=391..1285 primes=131 first_exponents=3657 exponent_tests=11102 base_tests=7107 divisor_candidates=1 equalities=0
+a=3 near=731..3258 primes=331 first_exponents=8157 exponent_tests=5539 base_tests=2953 divisor_candidates=0 equalities=0
+a=4 near=1533..40955 primes=4046 first_exponents=26768 exponent_tests=34437 base_tests=3777 divisor_candidates=0 equalities=0
+a=5 near=5704..262258 primes=22258 first_exponents=269741 exponent_tests=48306 base_tests=4441 divisor_candidates=0 equalities=0
+Least 71, order 84: exponents 1–5
+a=1 high=104..208 primes=19 first_exponents=99 exponent_tests=9 base_tests=3 divisor_candidates=0 equalities=0
+a=2 high=207..413 primes=34 first_exponents=268 exponent_tests=479 base_tests=34 divisor_candidates=0 equalities=0
+a=3 high=408..815 primes=62 first_exponents=624 exponent_tests=667 base_tests=96 divisor_candidates=0 equalities=0
+a=4 high=979..1957 primes=132 first_exponents=1352 exponent_tests=1625 base_tests=58 divisor_candidates=0 equalities=0
+a=5 high=14875..29750 primes=1482 first_exponents=15589 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=209..603 primes=64 first_exponents=2106 exponent_tests=873 base_tests=1146 divisor_candidates=0 equalities=0
+a=2 near=414..1402 primes=142 first_exponents=5532 exponent_tests=13459 base_tests=6567 divisor_candidates=0 equalities=0
+a=3 near=816..4157 primes=431 first_exponents=11253 exponent_tests=21479 base_tests=6092 divisor_candidates=0 equalities=0
+a=4 near=1958..59500 primes=5719 first_exponents=38508 exponent_tests=76134 base_tests=7504 divisor_candidates=0 equalities=0
+a=5 near=29751..4284000 primes=298571 first_exponents=6025529 exponent_tests=772824 base_tests=64151 divisor_candidates=4 equalities=0
+Least 71, order 85: exponents 1–4
+a=1 high=107..214 primes=20 first_exponents=139 exponent_tests=34 base_tests=8 divisor_candidates=0 equalities=0
+a=2 high=219..438 primes=37 first_exponents=293 exponent_tests=545 base_tests=59 divisor_candidates=0 equalities=0
+a=3 high=459..918 primes=68 first_exponents=515 exponent_tests=291 base_tests=36 divisor_candidates=0 equalities=0
+a=4 high=1342..2684 primes=172 first_exponents=2656 exponent_tests=4041 base_tests=97 divisor_candidates=0 equalities=0
+a=1 near=215..626 primes=67 first_exponents=2002 exponent_tests=806 base_tests=1978 divisor_candidates=0 equalities=0
+a=2 near=439..1539 primes=158 first_exponents=6015 exponent_tests=15750 base_tests=8317 divisor_candidates=0 equalities=0
+a=3 near=919..5689 primes=593 first_exponents=11278 exponent_tests=11470 base_tests=3990 divisor_candidates=1 equalities=0
+a=4 near=2685..56186 primes=5311 first_exponents=63248 exponent_tests=101622 base_tests=9620 divisor_candidates=0 equalities=0
+Least 71, order 86: exponents 1–4
+a=1 high=110..220 primes=18 first_exponents=77 exponent_tests=10 base_tests=2 divisor_candidates=0 equalities=0
+a=2 high=233..465 primes=40 first_exponents=492 exponent_tests=1296 base_tests=108 divisor_candidates=0 equalities=0
+a=3 high=524..1048 primes=76 first_exponents=613 exponent_tests=296 base_tests=47 divisor_candidates=0 equalities=0
+a=4 high=2106..4212 primes=259 first_exponents=2890 exponent_tests=4091 base_tests=94 divisor_candidates=0 equalities=0
+a=1 near=221..650 primes=71 first_exponents=2723 exponent_tests=2347 base_tests=2480 divisor_candidates=0 equalities=0
+a=2 near=466..1701 primes=176 first_exponents=4219 exponent_tests=9704 base_tests=6906 divisor_candidates=1 equalities=0
+a=3 near=1049..8892 primes=932 first_exponents=15088 exponent_tests=17912 base_tests=3873 divisor_candidates=0 equalities=0
+a=4 near=4213..473666 primes=38938 first_exponents=205564 exponent_tests=308437 base_tests=35726 divisor_candidates=1 equalities=0
+Least 71, order 87: exponents 1–4
+a=1 high=114..227 primes=19 first_exponents=1245 exponent_tests=1618 base_tests=112 divisor_candidates=0 equalities=0
+a=2 high=248..496 primes=41 first_exponents=322 exponent_tests=691 base_tests=113 divisor_candidates=0 equalities=0
+a=3 high=609..1217 primes=88 first_exponents=6350 exponent_tests=3841 base_tests=52 divisor_candidates=0 equalities=0
+a=4 high=4749..9497 primes=538 first_exponents=18651 exponent_tests=6571 base_tests=74 divisor_candidates=0 equalities=0
+a=1 near=228..675 primes=73 first_exponents=2872 exponent_tests=1469 base_tests=1589 divisor_candidates=1 equalities=0
+a=2 near=497..1896 primes=196 first_exponents=6298 exponent_tests=21099 base_tests=9065 divisor_candidates=0 equalities=0
+a=3 near=1218..19768 primes=2039 first_exponents=20894 exponent_tests=10639 base_tests=1775 divisor_candidates=0 equalities=0
+a=4 near=9498..3952678 primes=278923 first_exponents=1125151 exponent_tests=485439 base_tests=47026 divisor_candidates=1 equalities=0
+Least 71, order 88: exponents 1–3
+a=1 high=117..234 primes=21 first_exponents=368 exponent_tests=321 base_tests=13 divisor_candidates=0 equalities=0
+a=2 high=265..530 primes=43 first_exponents=308 exponent_tests=559 base_tests=85 divisor_candidates=0 equalities=0
+a=3 high=722..1444 primes=100 first_exponents=1075 exponent_tests=591 base_tests=51 divisor_candidates=0 equalities=0
+a=1 near=235..702 primes=75 first_exponents=2290 exponent_tests=967 base_tests=1621 divisor_candidates=1 equalities=0
+a=2 near=531..2135 primes=222 first_exponents=6827 exponent_tests=19988 base_tests=10132 divisor_candidates=0 equalities=0
+a=3 near=1445..16302 primes=1664 first_exponents=24994 exponent_tests=21881 base_tests=2984 divisor_candidates=0 equalities=0
+Least 71, order 89: exponents 1–3
+a=1 high=121..241 primes=23 first_exponents=2050 exponent_tests=2914 base_tests=111 divisor_candidates=0 equalities=0
+a=2 high=284..568 primes=42 first_exponents=326 exponent_tests=523 base_tests=27 divisor_candidates=0 equalities=0
+a=3 high=883..1765 primes=122 first_exponents=1201 exponent_tests=981 base_tests=178 divisor_candidates=0 equalities=0
+a=1 near=242..730 primes=76 first_exponents=2111 exponent_tests=617 base_tests=1604 divisor_candidates=1 equalities=0
+a=2 near=569..2435 primes=257 first_exponents=7604 exponent_tests=31005 base_tests=9935 divisor_candidates=0 equalities=0
+a=3 near=1766..705629 primes=56696 first_exponents=35177 exponent_tests=51485 base_tests=10318 divisor_candidates=2 equalities=0
+Least 71, order 90: exponents 1–3
+a=1 high=124..248 primes=23 first_exponents=135 exponent_tests=15 base_tests=9 divisor_candidates=0 equalities=0
+a=2 high=305..610 primes=49 first_exponents=483 exponent_tests=824 base_tests=112 divisor_candidates=0 equalities=0
+a=3 high=1129..2257 primes=147 first_exponents=1492 exponent_tests=604 base_tests=59 divisor_candidates=0 equalities=0
+a=1 near=249..760 primes=81 first_exponents=2919 exponent_tests=1750 base_tests=1736 divisor_candidates=0 equalities=0
+a=2 near=611..2823 primes=299 first_exponents=8399 exponent_tests=21514 base_tests=10187 divisor_candidates=0 equalities=0
+a=3 near=2258..44590 primes=4300 first_exponents=52684 exponent_tests=44390 base_tests=7526 divisor_candidates=0 equalities=0
+Least 71, order 91: exponents 1–3
+a=1 high=128..256 primes=23 first_exponents=136 exponent_tests=24 base_tests=11 divisor_candidates=0 equalities=0
+a=2 high=330..659 primes=54 first_exponents=2109 exponent_tests=11528 base_tests=217 divisor_candidates=0 equalities=0
+a=3 high=1552..3103 primes=198 first_exponents=1689 exponent_tests=353 base_tests=22 divisor_candidates=0 equalities=0
+a=1 near=257..791 primes=84 first_exponents=4124 exponent_tests=4623 base_tests=2710 divisor_candidates=0 equalities=0
+a=2 near=660..3345 primes=351 first_exponents=7684 exponent_tests=23584 base_tests=10638 divisor_candidates=0 equalities=0
+a=3 near=3104..125319 primes=11320 first_exponents=101918 exponent_tests=62872 base_tests=8384 divisor_candidates=0 equalities=0
+Least 71, order 92: exponents 1–3
+a=1 high=132..264 primes=24 first_exponents=356 exponent_tests=256 base_tests=16 divisor_candidates=0 equalities=0
+a=2 high=358..715 primes=56 first_exponents=413 exponent_tests=673 base_tests=38 divisor_candidates=0 equalities=0
+a=3 high=2450..4900 primes=291 first_exponents=2654 exponent_tests=692 base_tests=74 divisor_candidates=0 equalities=0
+a=1 near=265..825 primes=87 first_exponents=2728 exponent_tests=1788 base_tests=2534 divisor_candidates=0 equalities=0
+a=2 near=716..4084 primes=435 first_exponents=10777 exponent_tests=32905 base_tests=9272 divisor_candidates=1 equalities=0
+a=3 near=4901..214450 primes=18509 first_exponents=238250 exponent_tests=281284 base_tests=41372 divisor_candidates=3 equalities=0
+Least 71, order 93: exponents 1–3
+a=1 high=136..272 primes=26 first_exponents=378 exponent_tests=332 base_tests=49 divisor_candidates=0 equalities=0
+a=2 high=390..779 primes=60 first_exponents=509 exponent_tests=991 base_tests=75 divisor_candidates=0 equalities=0
+a=3 high=5652..11303 primes=623 first_exponents=7312 exponent_tests=449 base_tests=49 divisor_candidates=0 equalities=0
+a=1 near=273..861 primes=91 first_exponents=2881 exponent_tests=1992 base_tests=2333 divisor_candidates=0 equalities=0
+a=2 near=780..5209 primes=556 first_exponents=10347 exponent_tests=38322 base_tests=12439 divisor_candidates=1 equalities=0
+a=3 near=11304..1376380 primes=104047 first_exponents=964688 exponent_tests=685007 base_tests=69788 divisor_candidates=4 equalities=0
+Least 71, order 94: exponents 1–2
+a=1 high=141..281 primes=26 first_exponents=6937 exponent_tests=10873 base_tests=62 divisor_candidates=0 equalities=0
+a=2 high=427..854 primes=65 first_exponents=885 exponent_tests=3465 base_tests=87 divisor_candidates=0 equalities=0
+a=1 near=282..899 primes=94 first_exponents=3623 exponent_tests=1619 base_tests=1623 divisor_candidates=1 equalities=0
+a=2 near=855..7134 primes=767 first_exponents=11734 exponent_tests=45775 base_tests=12785 divisor_candidates=1 equalities=0
+Least 71, order 95: exponents 1–2
+a=1 high=145..290 primes=27 first_exponents=177 exponent_tests=36 base_tests=7 divisor_candidates=0 equalities=0
+a=2 high=472..943 primes=69 first_exponents=832 exponent_tests=2459 base_tests=157 divisor_candidates=0 equalities=0
+a=1 near=291..940 primes=98 first_exponents=3066 exponent_tests=2025 base_tests=2370 divisor_candidates=2 equalities=0
+a=2 near=944..11178 primes=1195 first_exponents=14215 exponent_tests=53597 base_tests=14620 divisor_candidates=2 equalities=0
+Least 71, order 96: exponents 1–2
+a=1 high=150..299 primes=27 first_exponents=155 exponent_tests=29 base_tests=12 divisor_candidates=0 equalities=0
+a=2 high=526..1051 primes=78 first_exponents=2829 exponent_tests=13750 base_tests=261 divisor_candidates=0 equalities=0
+a=1 near=300..983 primes=104 first_exponents=3258 exponent_tests=1640 base_tests=2866 divisor_candidates=0 equalities=0
+a=2 near=1052..25129 primes=2597 first_exponents=19797 exponent_tests=67787 base_tests=16238 divisor_candidates=1 equalities=0
+Least 71, order 97: exponents 1–2
+a=1 high=155..309 primes=27 first_exponents=234 exponent_tests=135 base_tests=20 divisor_candidates=0 equalities=0
+a=2 high=592..1183 primes=87 first_exponents=970 exponent_tests=1956 base_tests=216 divisor_candidates=0 equalities=0
+a=1 near=310..1030 primes=109 first_exponents=5381 exponent_tests=3916 base_tests=2539 divisor_candidates=0 equalities=0
+a=2 near=1184..12921 primes=1345 first_exponents=20518 exponent_tests=57229 base_tests=18759 divisor_candidates=3 equalities=0
+Least 71, order 98: exponents 1–2
+a=1 high=160..319 primes=29 first_exponents=309 exponent_tests=146 base_tests=11 divisor_candidates=0 equalities=0
+a=2 high=675..1350 primes=95 first_exponents=610 exponent_tests=410 base_tests=34 divisor_candidates=0 equalities=0
+a=1 near=320..1081 primes=114 first_exponents=3264 exponent_tests=1475 base_tests=2636 divisor_candidates=0 equalities=0
+a=2 near=1351..34656 primes=3484 first_exponents=26363 exponent_tests=81315 base_tests=14740 divisor_candidates=1 equalities=0
+Least 71, order 99: exponents 1–2
+a=1 high=165..330 primes=28 first_exponents=130 exponent_tests=18 base_tests=7 divisor_candidates=0 equalities=0
+a=2 high=783..1565 primes=109 first_exponents=1061 exponent_tests=1996 base_tests=148 divisor_candidates=0 equalities=0
+a=1 near=331..1136 primes=123 first_exponents=4422 exponent_tests=2096 base_tests=2684 divisor_candidates=0 equalities=0
+a=2 near=1566..26570 primes=2669 first_exponents=36390 exponent_tests=148401 base_tests=24380 divisor_candidates=2 equalities=0
+Least 71, order 100: exponents 1–2
+a=1 high=171..341 primes=29 first_exponents=196 exponent_tests=70 base_tests=6 divisor_candidates=0 equalities=0
+a=2 high=928..1855 primes=126 first_exponents=928 exponent_tests=1445 base_tests=131 divisor_candidates=0 equalities=0
+a=1 near=342..1195 primes=128 first_exponents=4030 exponent_tests=2442 base_tests=2525 divisor_candidates=1 equalities=0
+a=2 near=1856..32999 primes=3255 first_exponents=44102 exponent_tests=202315 base_tests=30935 divisor_candidates=6 equalities=0
+Least 71, order 101: exponents 1–2
+a=1 high=177..353 primes=31 first_exponents=1554 exponent_tests=1498 base_tests=55 divisor_candidates=0 equalities=0
+a=2 high=1134..2268 primes=147 first_exponents=1944 exponent_tests=4954 base_tests=115 divisor_candidates=0 equalities=0
+a=1 near=354..1259 primes=134 first_exponents=3872 exponent_tests=1689 base_tests=2103 divisor_candidates=0 equalities=0
+a=2 near=2269..75476 primes=7098 first_exponents=72989 exponent_tests=235461 base_tests=32399 divisor_candidates=2 equalities=0
+Least 71, order 102: exponents 1–2
+a=1 high=183..365 primes=30 first_exponents=193 exponent_tests=39 base_tests=13 divisor_candidates=0 equalities=0
+a=2 high=1450..2900 primes=190 first_exponents=2320 exponent_tests=3361 base_tests=187 divisor_candidates=0 equalities=0
+a=1 near=366..1329 primes=145 first_exponents=6130 exponent_tests=7086 base_tests=3747 divisor_candidates=1 equalities=0
+a=2 near=2901..121219 primes=10988 first_exponents=112068 exponent_tests=317841 base_tests=49672 divisor_candidates=2 equalities=0
+Least 71, order 103: exponents 1–2
+a=1 high=189..378 primes=32 first_exponents=208 exponent_tests=32 base_tests=15 divisor_candidates=0 equalities=0
+a=2 high=1996..3991 primes=249 first_exponents=2672 exponent_tests=2936 base_tests=75 divisor_candidates=0 equalities=0
+a=1 near=379..1406 primes=148 first_exponents=4549 exponent_tests=2505 base_tests=2285 divisor_candidates=1 equalities=0
+a=2 near=3992..4543621 primes=318204 first_exponents=180359 exponent_tests=541534 base_tests=98176 divisor_candidates=5 equalities=0
+Least 71, order 104: exponents 1–2
+a=1 high=196..392 primes=33 first_exponents=298 exponent_tests=103 base_tests=6 divisor_candidates=0 equalities=0
+a=2 high=3163..6326 primes=377 first_exponents=5169 exponent_tests=3477 base_tests=73 divisor_candidates=0 equalities=0
+a=1 near=393..1491 primes=160 first_exponents=4832 exponent_tests=2983 base_tests=3159 divisor_candidates=0 equalities=0
+a=2 near=6327..422103 primes=34726 first_exponents=436699 exponent_tests=957393 base_tests=97367 divisor_candidates=3 equalities=0
+Least 71, order 105: exponents 1–2
+a=1 high=203..406 primes=33 first_exponents=243 exponent_tests=73 base_tests=11 divisor_candidates=0 equalities=0
+a=2 high=7421..14842 primes=797 first_exponents=9785 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=407..1584 primes=171 first_exponents=5711 exponent_tests=5665 base_tests=4049 divisor_candidates=2 equalities=0
+a=2 near=14843..2167488 primes=158717 first_exponents=2791856 exponent_tests=4416918 base_tests=342119 divisor_candidates=16 equalities=0
+Least 71, order 106: exponents 1–1
+a=1 high=211..422 primes=36 first_exponents=692 exponent_tests=713 base_tests=63 divisor_candidates=0 equalities=0
+a=1 near=423..1688 primes=181 first_exponents=4781 exponent_tests=3048 base_tests=3682 divisor_candidates=0 equalities=0
+Least 71, order 107: exponents 1–1
+a=1 high=219..438 primes=37 first_exponents=294 exponent_tests=102 base_tests=19 divisor_candidates=0 equalities=0
+a=1 near=439..1804 primes=195 first_exponents=6950 exponent_tests=4328 base_tests=3613 divisor_candidates=0 equalities=0
+Least 71, order 108: exponents 1–1
+a=1 high=228..455 primes=38 first_exponents=274 exponent_tests=88 base_tests=25 divisor_candidates=0 equalities=0
+a=1 near=456..1934 primes=208 first_exponents=7514 exponent_tests=4332 base_tests=3689 divisor_candidates=0 equalities=0
+Least 71, order 109: exponents 1–1
+a=1 high=237..473 primes=40 first_exponents=323 exponent_tests=66 base_tests=11 divisor_candidates=0 equalities=0
+a=1 near=474..2082 primes=222 first_exponents=5743 exponent_tests=3162 base_tests=3130 divisor_candidates=1 equalities=0
+Least 71, order 110: exponents 1–1
+a=1 high=246..492 primes=41 first_exponents=596 exponent_tests=672 base_tests=56 divisor_candidates=0 equalities=0
+a=1 near=493..2251 primes=241 first_exponents=5967 exponent_tests=5914 base_tests=4901 divisor_candidates=0 equalities=0
+Least 71, order 111: exponents 1–1
+a=1 high=257..513 primes=43 first_exponents=378 exponent_tests=175 base_tests=32 divisor_candidates=0 equalities=0
+a=1 near=514..2446 primes=265 first_exponents=6274 exponent_tests=3752 base_tests=3145 divisor_candidates=0 equalities=0
+Least 71, order 112: exponents 1–1
+a=1 high=267..534 primes=43 first_exponents=241 exponent_tests=28 base_tests=3 divisor_candidates=0 equalities=0
+a=1 near=535..2674 primes=288 first_exponents=6790 exponent_tests=4386 base_tests=3382 divisor_candidates=0 equalities=0
+Least 71, order 113: exponents 1–1
+a=1 high=279..558 primes=43 first_exponents=681 exponent_tests=900 base_tests=108 divisor_candidates=0 equalities=0
+a=1 near=559..2943 primes=322 first_exponents=8318 exponent_tests=8416 base_tests=4966 divisor_candidates=1 equalities=0
+Least 71, order 114: exponents 1–1
+a=1 high=292..583 primes=45 first_exponents=353 exponent_tests=86 base_tests=10 divisor_candidates=0 equalities=0
+a=1 near=584..3266 primes=355 first_exponents=9321 exponent_tests=6726 base_tests=4353 divisor_candidates=0 equalities=0
+Least 71, order 115: exponents 1–1
+a=1 high=305..610 primes=49 first_exponents=534 exponent_tests=307 base_tests=44 divisor_candidates=0 equalities=0
+a=1 near=611..3660 primes=400 first_exponents=9173 exponent_tests=8235 base_tests=5237 divisor_candidates=0 equalities=0
+Least 71, order 116: exponents 1–1
+a=1 high=320..639 primes=49 first_exponents=336 exponent_tests=99 base_tests=14 divisor_candidates=0 equalities=0
+a=1 near=640..4153 primes=456 first_exponents=12682 exponent_tests=13599 base_tests=6610 divisor_candidates=0 equalities=0
+Least 71, order 117: exponents 1–1
+a=1 high=335..670 primes=54 first_exponents=407 exponent_tests=101 base_tests=22 divisor_candidates=0 equalities=0
+a=1 near=671..4787 primes=522 first_exponents=9193 exponent_tests=8874 base_tests=7080 divisor_candidates=0 equalities=0
+Least 71, order 118: exponents 1–1
+a=1 high=352..704 primes=56 first_exponents=543 exponent_tests=335 base_tests=37 divisor_candidates=0 equalities=0
+a=1 near=705..5632 primes=613 first_exponents=10950 exponent_tests=4979 base_tests=3124 divisor_candidates=0 equalities=0
+Least 71, order 119: exponents 1–1
+a=1 high=370..740 primes=58 first_exponents=782 exponent_tests=648 base_tests=120 divisor_candidates=0 equalities=0
+a=1 near=741..6816 primes=745 first_exponents=13221 exponent_tests=9028 base_tests=5877 divisor_candidates=1 equalities=0
+Least 71, order 120: exponents 1–1
+a=1 high=391..781 primes=60 first_exponents=464 exponent_tests=144 base_tests=23 divisor_candidates=0 equalities=0
+a=1 near=782..8591 primes=932 first_exponents=13153 exponent_tests=13346 base_tests=7290 divisor_candidates=1 equalities=0
+Least 71, order 121: exponents 1–1
+a=1 high=412..824 primes=63 first_exponents=978 exponent_tests=895 base_tests=78 divisor_candidates=0 equalities=0
+a=1 near=825..11549 primes=1248 first_exponents=12780 exponent_tests=7538 base_tests=6150 divisor_candidates=0 equalities=0
+Least 71, order 122: exponents 1–1
+a=1 high=437..873 primes=66 first_exponents=500 exponent_tests=151 base_tests=10 divisor_candidates=0 equalities=0
+a=1 near=874..17466 primes=1857 first_exponents=16893 exponent_tests=20573 base_tests=9482 divisor_candidates=0 equalities=0
+Least 71, order 123: exponents 1–1
+a=1 high=463..926 primes=68 first_exponents=500 exponent_tests=172 base_tests=35 divisor_candidates=0 equalities=0
+a=1 near=927..35216 primes=3595 first_exponents=19470 exponent_tests=16548 base_tests=8987 divisor_candidates=1 equalities=0
+Least 71, order 124: exponents 1–1
+a=1 high=493..986 primes=72 first_exponents=842 exponent_tests=269 base_tests=26 divisor_candidates=0 equalities=0
+a=1 near=987..9861 primes=1051 first_exponents=17981 exponent_tests=7532 base_tests=4569 divisor_candidates=0 equalities=0
+Least 71, order 125: exponents 1–1
+a=1 high=526..1052 primes=78 first_exponents=1553 exponent_tests=1611 base_tests=124 divisor_candidates=0 equalities=0
+a=1 near=1053..13763 primes=1452 first_exponents=19849 exponent_tests=19570 base_tests=10798 divisor_candidates=0 equalities=0
+Least 71, order 126: exponents 1–1
+a=1 high=564..1127 primes=85 first_exponents=907 exponent_tests=557 base_tests=69 divisor_candidates=0 equalities=0
+a=1 near=1128..22542 primes=2331 first_exponents=19949 exponent_tests=17726 base_tests=13333 divisor_candidates=0 equalities=0
+Least 71, order 127: exponents 1–1
+a=1 high=606..1211 primes=87 first_exponents=611 exponent_tests=155 base_tests=30 divisor_candidates=0 equalities=0
+a=1 near=1212..60586 primes=5907 first_exponents=24776 exponent_tests=24632 base_tests=11782 divisor_candidates=2 equalities=0
+Least 71, order 128: exponents 1–1
+a=1 high=654..1308 primes=95 first_exponents=2072 exponent_tests=2341 base_tests=169 divisor_candidates=0 equalities=0
+a=1 near=1309..18318 primes=1886 first_exponents=27071 exponent_tests=26166 base_tests=15487 divisor_candidates=0 equalities=0
+Least 71, order 129: exponents 1–1
+a=1 high=710..1420 primes=96 first_exponents=617 exponent_tests=80 base_tests=16 divisor_candidates=0 equalities=0
+a=1 near=1421..36920 primes=3692 first_exponents=40014 exponent_tests=20376 base_tests=9314 divisor_candidates=1 equalities=0
+Least 71, order 130: exponents 1–1
+a=1 high=775..1550 primes=107 first_exponents=2123 exponent_tests=2110 base_tests=34 divisor_candidates=0 equalities=0
+a=1 near=1551..21702 primes=2191 first_exponents=37711 exponent_tests=34022 base_tests=16832 divisor_candidates=0 equalities=0
+Least 71, order 131: exponents 1–1
+a=1 high=852..1704 primes=120 first_exponents=1392 exponent_tests=765 base_tests=128 divisor_candidates=0 equalities=0
+a=1 near=1705..52483 primes=5092 first_exponents=42485 exponent_tests=40706 base_tests=16001 divisor_candidates=1 equalities=0
+Least 71, order 132: exponents 1–1
+a=1 high=944..1888 primes=129 first_exponents=1310 exponent_tests=326 base_tests=51 divisor_candidates=0 equalities=0
+a=1 near=1889..37772 primes=3706 first_exponents=54518 exponent_tests=34096 base_tests=14361 divisor_candidates=1 equalities=0
+Least 71, order 133: exponents 1–1
+a=1 high=1057..2114 primes=142 first_exponents=2989 exponent_tests=3407 base_tests=132 divisor_candidates=0 equalities=0
+a=1 near=2115..38056 primes=3702 first_exponents=63595 exponent_tests=64084 base_tests=21415 divisor_candidates=2 equalities=0
+Least 71, order 134: exponents 1–1
+a=1 high=1198..2396 primes=160 first_exponents=2538 exponent_tests=1315 base_tests=110 divisor_candidates=0 equalities=0
+a=1 near=2397..47925 primes=4582 first_exponents=81762 exponent_tests=67639 base_tests=18526 divisor_candidates=4 equalities=0
+Least 71, order 135: exponents 1–1
+a=1 high=1379..2758 primes=182 first_exponents=2270 exponent_tests=968 base_tests=180 divisor_candidates=0 equalities=0
+a=1 near=2759..84972 primes=7872 first_exponents=103620 exponent_tests=97890 base_tests=23290 divisor_candidates=1 equalities=0
+Least 71, order 136: exponents 1–1
+a=1 high=1621..3242 primes=201 first_exponents=1786 exponent_tests=373 base_tests=54 divisor_candidates=0 equalities=0
+a=1 near=3243..84300 primes=7759 first_exponents=135971 exponent_tests=121836 base_tests=28067 divisor_candidates=2 equalities=0
+Least 71, order 137: exponents 1–1
+a=1 high=1960..3919 primes=246 first_exponents=23219 exponent_tests=28856 base_tests=326 divisor_candidates=0 equalities=0
+a=1 near=3920..195960 primes=17109 first_exponents=222792 exponent_tests=185974 base_tests=36497 divisor_candidates=3 equalities=0
+Least 71, order 138: exponents 1–1
+a=1 high=2467..4934 primes=295 first_exponents=4629 exponent_tests=2442 base_tests=154 divisor_candidates=0 equalities=0
+a=1 near=4935..187511 primes=16306 first_exponents=294653 exponent_tests=212408 base_tests=38579 divisor_candidates=2 equalities=0
+Least 71, order 139: exponents 1–1
+a=1 high=3313..6626 primes=390 first_exponents=4365 exponent_tests=334 base_tests=33 divisor_candidates=0 equalities=0
+a=1 near=6627..331333 primes=27656 first_exponents=502485 exponent_tests=340770 base_tests=50931 divisor_candidates=3 equalities=0
+Least 71, order 140: exponents 1–1
+a=1 high=5006..10011 primes=561 first_exponents=6750 exponent_tests=1137 base_tests=1 divisor_candidates=0 equalities=0
+a=1 near=10012..740814 primes=58357 first_exponents=1013607 exponent_tests=995875 base_tests=92959 divisor_candidates=3 equalities=0
+Least 71, order 141: exponents 1–1
+a=1 high=10082..20164 primes=1044 first_exponents=14622 exponent_tests=0 base_tests=0 divisor_candidates=0 equalities=0
+a=1 near=20165..2943944 primes=210764 first_exponents=3496400 exponent_tests=1723469 base_tests=126394 divisor_candidates=14 equalities=0
+Least 71: checked 314 high and 313 low prefixes (isolated low row still pending)
+real 151.63
+user 647.20
+sys 2.50
