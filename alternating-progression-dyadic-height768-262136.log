@@ -1,0 +1,5 @@
+Coverage: 767/767 powers; 0 previously stored
+N=768 mode=dyadic parameters=57,163,403 blocks=3,063,427,912,649 equal residues=1,898 equal sums=0
+real 675.43
+user 16159.54
+sys 21.39

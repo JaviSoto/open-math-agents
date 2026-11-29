@@ -70,3 +70,29 @@ to the existing Python driver and pass `--mode dyadic` and the new
 binary's hash. The patched driver stores its per-exponent results by
 mode in a separate table. Use the unpatched driver to resume old
 databases with the original prime-mode executable.
+
+## Exact replay through index 768
+
+The stronger filter rules out collisions for all admissible parameters
+and sign conventions through endpoint index 768. The unbounded
+conjecture remains open. The [exact output](alternating-progression-dyadic-height768-262136.log)
+is:
+
+| Parameter tuples | Retained blocks | Equal residues | Equal rational sums |
+|---:|---:|---:|---:|
+| 57,163,403 | 3,063,427,912,649 | 1,898 | 0 |
+
+The parameter and block totals match the independent count. The
+24-worker replay took 11 minutes 15 seconds, and a second audit read
+all 767 completed exponent receipts without recomputing any of them.
+GMP exact rational comparison rejected every residue match. The
+numerical replay is outside the Lean kernel.
+
+```sh
+patch -s -o dyadic-replay.py alternating_progression_power_262136.py \
+  alternating_progression_dyadic_driver_262136.patch
+digest=$(shasum -a 256 ./alt-dyadic | awk '{print $1}')
+python3 dyadic-replay.py 768 --mode dyadic --binary ./alt-dyadic \
+  --sha256 "$digest" --workers 24 --db /path/to/index768.sqlite
+python3 alternating_progression_counts_262136.py 768 --dyadic-moment
+```
