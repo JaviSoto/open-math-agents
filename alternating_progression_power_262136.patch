@@ -1,0 +1,71 @@
+--- a/alternating_progression_finite_262136.cpp
++++ b/alternating_progression_finite_262136.cpp
+@@ -3,6 +3,7 @@
+ //   alternating_progression_finite_262136.cpp -lgmpxx -lgmp -o alt-progression
+ // ./alt-progression 64 --workers 12 --moment-prune
+ // ./alt-progression 320 --workers 8 --prime-moment-prune
++// ./alt-progression 320 --prime-moment-prune --power 17  # only m=17
+ // The unpruned search is the default, matching alternating_progression_finite_262136.py.
+ #include <algorithm>
+ #include <atomic>
+@@ -12,6 +13,7 @@
+ #include <iostream>
+ #include <limits>
+ #include <numeric>
++#include <optional>
+ #include <stdexcept>
+ #include <string>
+ #include <string_view>
+@@ -219,9 +221,10 @@
+ }
+ int main(int argc, char** argv) {
+     try {
+-        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--workers W] [--moment-prune | --prime-moment-prune]");
++        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--power M] [--workers W] [--moment-prune | --prime-moment-prune]");
+         const auto height = number(argv[1]);
+         unsigned workers = 1;
++        std::optional<unsigned> only_power;
+         MomentFilter filter = MomentFilter::none;
+         for (int i = 2; i < argc; ++i) {
+             const std::string_view option(argv[i]);
+@@ -229,21 +232,26 @@
+                 if (filter == MomentFilter::none) filter = MomentFilter::ordinary;
+             } else if (option == "--prime-moment-prune") filter = MomentFilter::prime;
+             else if (option == "--workers" && i+1 < argc) workers = number(argv[++i]);
++            else if (option == "--power" && i+1 < argc && !only_power) only_power = number(argv[++i]);
+             else throw std::invalid_argument("Unknown or incomplete option");
+         }
+         if (height < 2 || Wide(height)*height*height >= modulus || !workers)
+             throw std::invalid_argument("Use height >= 2 with height^3 < 2^61-1 and workers >= 1");
++        if (only_power && (*only_power < 1 || *only_power >= height))
++            throw std::invalid_argument("Use 1 <= power < height");
+         self_check();
+         const Word max_step = filter == MomentFilter::prime ? 2*Word(height-1) :
+             std::max<Word>(height-1, Word((height-1)/2)*(height/2));
+         const Word bound = height*max_step;
+         const auto factors = small_factors(bound);
+-        std::atomic<unsigned> next{1};
++        const unsigned first = only_power.value_or(1);
++        const unsigned stop = only_power ? first+1 : height;
++        std::atomic<unsigned> next{first};
+         std::vector<std::future<Counts>> jobs;
+-        for (unsigned w = 0; w < std::min(workers, height-1); ++w) {
++        for (unsigned w = 0; w < std::min(workers, stop-first); ++w) {
+             jobs.push_back(std::async(std::launch::async, [&] {
+                 Counts counts;
+-                for (unsigned power; (power=next.fetch_add(1)) < height;)
++                for (unsigned power; (power=next.fetch_add(1)) < stop;)
+                     check_power(height, power, filter, factors, counts);
+                 return counts;
+             }));
+@@ -254,7 +262,9 @@
+         std::stable_sort(counts.hits.begin(), counts.hits.end(), [](const Hit& a, const Hit& b) {
+             return std::tie(a.power,a.step,a.offset) < std::tie(b.power,b.step,b.offset);
+         });
+-        std::cout << "N=" << height << " parameters=" << grouped(counts.parameters)
++        std::cout << "N=" << height;
++        if (only_power) std::cout << " power=" << *only_power;
++        std::cout << " parameters=" << grouped(counts.parameters)
+                   << " blocks=" << grouped(counts.blocks) << " equal residues="
+                   << grouped(counts.collisions) << " equal sums=" << grouped(counts.hits.size()) << '\n';
+         for (const auto& h : counts.hits)
