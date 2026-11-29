@@ -6,4 +6,10 @@ For distinct primes $r,s\ge5$ with $rs\mid a$, set $A=(2^r+1)/3$, $B=(2^s+1)/3$,
 
 Three distinct prime factors $r,s,t$ of $a$ different from 3 would now give five independent orders $r,s,t,rs,rt$, each using a separate place in the three-adic budget. Only four are available. The [Lean source](Erdos1052PrimeSupport.lean) proves `OMA.Erdos1052PrimeSupport.original` at the original predicate, using only the three standard axioms. Build it after [Erdos1052OneThree](Erdos1052OneThree.lean).
 
+There is a sharper budget when two distinct primes $r,s\ge5$ divide $a$. Let $w_a(r)=v_r(a)$ for $r\equiv2\pmod3$ and $w_a(r)=1$ otherwise, and similarly for $s$. Then
+
+$$w_a(r)+w_a(s)+v_3(a)\le3.$$
+
+The orders $r,r^2,\ldots,r^{w_a(r)}$ and $s,s^2,\ldots,s^{w_a(s)}$ are all distinct and none is $rs$. Add that mixed order to the same count to get the extra unit of savings. In particular, if both primes are $2\pmod3$, either both are simple in $a$ or one is squared and the other simple. The theorem `OMA.Erdos1052PrimeSupport.mixed_budget` verifies the inequality.
+
 The [single-file H3 proof](Erdos1052H3.lean) is the exact independently checked submission for the [registered third branch](https://lefttosolve.com/p/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H3). It proves that branch empty and is separate from the newer two-prime support bound above.

@@ -10,6 +10,7 @@ open private OMA.Erdos1052OneThree.seed_of_order_dvd
   OMA.Erdos1052OneThree.full_order OMA.Erdos1052OneThree.first_order from Erdos1052OneThree
 open private OMA.Erdos1052OddSeedObstructions.no_square from Erdos1052OddSeedObstructions
 open private OMA.Erdos1052OddSeedOriginal.balance from Erdos1052OddSeedOriginal
+open private OMA.Erdos1052ThreeAdicLayers.primitive from Erdos1052ThreeAdicLayers
 
 private theorem divide_three {d : ℕ} (odd : Odd d) (large : 2≤d) (nd : ¬3∣d) :
     ∃ A, 2^d+1=3*A ∧ A%4=3 ∧ ¬3∣A := by
@@ -111,6 +112,65 @@ private theorem prime_not_product {p r s : ℕ} (pp : p.Prime) (rp : r.Prime) (s
   intro eq
   exact not_prime_of_mul_eq rfl rp.ne_one sp.ne_one (eq ▸ pp)
 
+/-- The mixed order uses a fifth type of place: it costs one in addition to
+all the prime-power layers that were already counted for each of the two
+base primes. -/
+theorem mixed_budget {a r s : ℕ} {P : Finset ℕ} (ok : Balance a P) (odd : Odd a)
+    (rp : r.Prime) (sp : s.Prime) (rl : 5≤r) (sl : 5 ≤ s) (rs : r≠s) (rd : r∣a) (sd : s∣a) :
+    OMA.Erdos1052AllOddSeeds.weight a r+OMA.Erdos1052AllOddSeeds.weight a s+a.factorization 3≤3 := by
+  let weights := OMA.Erdos1052AllOddSeeds.weight a
+  let orders (p : ℕ) := (Icc 1 (weights p)).image (p^·)
+  let X := orders r
+  let Y := orders s
+  have mult := ((coprime_primes rp sp).mpr rs).mul_dvd_of_dvd_of_dvd rd sd
+  have card {p : ℕ} (pp : p.Prime) : (orders p).card=weights p := by
+    unfold orders
+    rw [Finset.card_image_of_injOn (pow_right_injective₀ pp.pos pp.ne_one).injOn,
+      Nat.card_Icc,Nat.add_sub_cancel]
+  have disjoint : Disjoint X Y := by
+    refine Finset.disjoint_left.mpr ?_
+    intro d dx dy
+    obtain ⟨i,im,hi⟩ := mem_image.mp dx
+    obtain ⟨j,_,hj⟩ := mem_image.mp dy
+    have ip : 0 < i := (mem_Icc.mp im).1
+    have div : r∣s^j := (hi.trans hj.symm) ▸ dvd_pow_self r ip.ne'
+    exact rs ((prime_dvd_prime_iff_eq rp sp).mp (rp.dvd_of_dvd_pow div))
+  have distinct : r*s∉X∪Y := by
+    intro mem
+    rcases mem_union.mp mem with mem|mem
+    · obtain ⟨j,_,hj⟩ := mem_image.mp mem
+      have div : s∣r^j := hj.symm ▸ dvd_mul_left s r
+      exact rs.symm ((prime_dvd_prime_iff_eq sp rp).mp (sp.dvd_of_dvd_pow div))
+    · obtain ⟨j,_,hj⟩ := mem_image.mp mem
+      have div : r∣s^j := hj.symm ▸ dvd_mul_right r s
+      exact rs ((prime_dvd_prime_iff_eq rp sp).mp (rp.dvd_of_dvd_pow div))
+  have eligible {p d : ℕ} (pp : p.Prime) (pl : 5≤p) (pd : p∣a) (dm : d∈orders p) :
+      ExceptionalOrder a d := by
+    obtain ⟨j,jm,rfl⟩ := mem_image.mp dm
+    obtain ⟨j1,limit⟩ := mem_Icc.mp jm
+    change j≤(if p%3=2 then a.factorization p else 1) at limit
+    by_cases p3 : p%3=2
+    · rw [if_pos p3] at limit
+      have pow_d : p^j∣a := (pp.pow_dvd_iff_le_factorization odd.pos.ne').mpr limit
+      obtain ⟨x,xp,xl,x3,xd,xo⟩ := OMA.Erdos1052ThreeAdicLayers.primitive pp
+        (pp.odd_of_ne_two (by omega)) pl p3 (by omega : 0<j)
+      exact ⟨x,xp,xl,seed_lift odd pow_d xd,Or.inl x3,xo⟩
+    · rw [if_neg p3] at limit
+      have one : j=1 := by omega
+      simpa only [one,pow_one] using OMA.Erdos1052OneThree.first_order odd pp pl pd
+  let D := insert (r*s) (X∪Y)
+  have total : D.card=weights r+weights s+1 := by
+    change (insert (r*s) (X∪Y)).card=_
+    rw [Finset.card_insert_of_notMem distinct,Finset.card_union_of_disjoint disjoint,card rp,card sp]
+  have count := order_budget ok odd (D:=D) (by
+    intro d dm
+    rcases mem_insert.mp dm with same|dm
+    · subst d
+      exact mixed_order ok odd rp sp rl sl rs mult
+    · exact (mem_union.mp dm).elim (eligible rp rl rd) (eligible sp sl sd))
+  change weights r+weights s+a.factorization 3≤3
+  omega
+
 theorem at_most_two {a : ℕ} {P : Finset ℕ} (ok : Balance a P) (odd : Odd a) (no3 : ¬3∣a) :
     a.primeFactors.card≤2 := by
   by_contra! large
@@ -166,5 +226,6 @@ theorem original {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   · exact at_most_two ok odd three
 
 #print axioms mixed_order
+#print axioms mixed_budget
 #print axioms original
 end OMA.Erdos1052PrimeSupport
