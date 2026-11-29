@@ -1,0 +1,78 @@
+--- a/alternating_progression_finite_262136.cpp
++++ b/alternating_progression_finite_262136.cpp
+@@ -2,6 +2,7 @@
+ // c++ -O3 -std=c++17 -pthread -isystem /opt/homebrew/include -L/opt/homebrew/lib \
+ //   alternating_progression_finite_262136.cpp -lgmpxx -lgmp -o alt-progression
+ // ./alt-progression 64 --workers 12 --moment-prune
++// ./alt-progression 320 --workers 8 --prime-moment-prune
+ // The unpruned search is the default, matching alternating_progression_finite_262136.py.
+ #include <algorithm>
+ #include <atomic>
+@@ -157,18 +158,25 @@
+     }
+ };
+ 
+-void check_power(unsigned height, unsigned power, bool moments,
++enum class MomentFilter { none, ordinary, prime };
++
++void check_power(unsigned height, unsigned power, MomentFilter filter,
+                  const std::vector<std::uint32_t>& factors, Counts& counts) {
+     const unsigned first = power > 1 ? power+1 : 1;
+     if (first >= height) return;
+     const unsigned gap = height-first;
+-    const Word last_step = Word(power)*gap;
++    // The prime-moment condition divides the step by at most two, and only
++    // when both the power and step are even. A partner needs distance <= gap.
++    const bool prime = filter == MomentFilter::prime;
++    const Word last_step = (prime ? (power % 2 ? 1u : 2u) : Word(power))*gap;
+     const auto values = reciprocal_powers(last_step*height, power, factors);
+     OffsetSearch search(height);
+     for (Word step = 1; step <= last_step; ++step) {
+-        const Word d = step/std::gcd(step, Word(power));
++        const Word divisor = prime ? (power%2 == 0 && step%2 == 0 ? 2u : 1u)
++                                   : std::gcd(step, Word(power));
++        const Word d = step/divisor;
+         if ((step == 1 && power == 1) || d > gap) continue;
+-        const bool prune = moments && step > 1;
++        const bool prune = filter != MomentFilter::none && step > 1;
+         const auto plan = make_plan(height, first, d, prune);
+         const auto no_unit = first == 1 ? make_plan(height, 2, d, prune) : Plan{};
+         for (Word offset = 0; offset < step; ++offset) {
+@@ -211,20 +219,24 @@
+ }
+ int main(int argc, char** argv) {
+     try {
+-        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--workers W] [--moment-prune]");
++        if (argc < 2) throw std::invalid_argument("Expected HEIGHT [--workers W] [--moment-prune | --prime-moment-prune]");
+         const auto height = number(argv[1]);
+         unsigned workers = 1;
+-        bool moments = false;
++        MomentFilter filter = MomentFilter::none;
+         for (int i = 2; i < argc; ++i) {
+             const std::string_view option(argv[i]);
+-            if (option == "--moment-prune") moments = true;
++            if (option == "--moment-prune") {
++                if (filter == MomentFilter::none) filter = MomentFilter::ordinary;
++            } else if (option == "--prime-moment-prune") filter = MomentFilter::prime;
+             else if (option == "--workers" && i+1 < argc) workers = number(argv[++i]);
+             else throw std::invalid_argument("Unknown or incomplete option");
+         }
+         if (height < 2 || Wide(height)*height*height >= modulus || !workers)
+             throw std::invalid_argument("Use height >= 2 with height^3 < 2^61-1 and workers >= 1");
+         self_check();
+-        const Word bound = height * std::max<Word>(height-1, Word((height-1)/2)*(height/2));
++        const Word max_step = filter == MomentFilter::prime ? 2*Word(height-1) :
++            std::max<Word>(height-1, Word((height-1)/2)*(height/2));
++        const Word bound = height*max_step;
+         const auto factors = small_factors(bound);
+         std::atomic<unsigned> next{1};
+         std::vector<std::future<Counts>> jobs;
+@@ -232,7 +244,7 @@
+             jobs.push_back(std::async(std::launch::async, [&] {
+                 Counts counts;
+                 for (unsigned power; (power=next.fetch_add(1)) < height;)
+-                    check_power(height, power, moments, factors, counts);
++                    check_power(height, power, filter, factors, counts);
+                 return counts;
+             }));
+         }
