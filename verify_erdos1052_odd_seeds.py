@@ -11,14 +11,26 @@ from math import isqrt
 
 
 @cache
+def trial_primes(limit):
+    remaining = bytearray(b"\x01") * (limit + 1)
+    remaining[:2] = b"\x00\x00"
+    for p in range(2, isqrt(limit) + 1):
+        if remaining[p]:
+            remaining[p*p::p] = b"\x00" * ((limit - p*p) // p + 1)
+    return [p for p, is_prime in enumerate(remaining) if is_prime]
+
+
+@cache
 def factors(value):
     counts = Counter()
-    candidate = 2
-    while candidate <= isqrt(value):
+    # Round up to a power of two so many independent rows reuse one trial list.
+    limit = 1 << isqrt(value).bit_length()
+    for candidate in trial_primes(limit):
+        if candidate * candidate > value:
+            break
         while value % candidate == 0:
             counts[candidate] += 1
             value //= candidate
-        candidate = 3 if candidate == 2 else candidate + 2
     if value > 1:
         counts[value] += 1
     return counts

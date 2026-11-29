@@ -9,11 +9,12 @@
 
 using Word = std::uint64_t;
 
+template <typename Product>
 static Word powmod(Word x, Word e, Word m) {
     Word y = 1;
     for (; e; e /= 2) {
-        if (e % 2) y = (__uint128_t(y) * x) % m;
-        x = (__uint128_t(x) * x) % m;
+        if (e % 2) y = (Product(y) * x) % m;
+        x = (Product(x) * x) % m;
     }
     return y;
 }
@@ -34,11 +35,12 @@ static std::vector<int> sieve(int max) {
 static int half_order(int p, const std::vector<int>& factor) {
     int d = p - 1;
     while (d % 2 == 0) d /= 2;
-    if (powmod(2, d, p) != Word(p - 1)) return 0;
+    // The modulus p is at most 10^8, so the residue products fit in a word.
+    if (powmod<Word>(2, d, p) != Word(p - 1)) return 0;
     for (int rest = d; rest > 1;) {
         const int r = factor[rest];
         while (rest % r == 0) rest /= r;
-        while (d % r == 0 && powmod(2, d / r, p) == Word(p - 1)) d /= r;
+        while (d % r == 0 && powmod<Word>(2, d / r, p) == Word(p - 1)) d /= r;
     }
     return d;
 }
@@ -62,7 +64,7 @@ static Failure closure(int d, const std::vector<int>& seeds, const std::vector<i
         if (!first.second) return {p, first.first->second, 0, threes};
         pending.push_back(p);
         const Word square = Word(p) * p;
-        if (powmod(2, d, square) == square - 1) return {p, 0, 0, threes};
+        if (powmod<__uint128_t>(2, d, square) == square - 1) return {p, 0, 0, threes};
     }
     for (std::size_t next = 0; next < pending.size(); ++next) {
         const int p = pending[next];
