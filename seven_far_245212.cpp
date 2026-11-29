@@ -105,8 +105,8 @@ struct ResidueFilter {
     std::bitset<81> allowed;
 };
 
-constexpr unsigned digit_modulus = 16;
-constexpr unsigned digit_period = 32;
+constexpr unsigned digit_modulus = 32;
+constexpr unsigned digit_period = 2 * digit_modulus;
 
 const auto& terminal_residues() {
     static const auto table = [] {
@@ -119,13 +119,46 @@ const auto& terminal_residues() {
                 weight = (weight + (e + 2) * power) % digit_modulus;
                 sigma = (sigma + power) % digit_modulus;
             }
-            // The recurrence sees the same state and index modulo 16 again.
+            // The recurrence sees the same state and index modulo 32 again.
             if (power != 1 || weight != 1 || sigma != 1 || digit_period % digit_modulus != 0)
                 throw std::logic_error("The terminal residue period did not close");
         }
         return result;
     }();
     return table;
+}
+
+auto terminal_masks(const Moments& prefix) {
+    using Mask = std::uint64_t;
+    static_assert(digit_period == std::numeric_limits<Mask>::digits);
+    std::array<std::array<Mask, digit_period>, digit_modulus / 2> masks{};
+    const auto& rows = terminal_residues();
+    const auto A = prefix.weighted.get_ui() % digit_modulus;
+    const auto S = prefix.divisor_sum.get_ui() % digit_modulus;
+    const auto H = 2 * (prefix.divisor_mass.get_ui() % digit_modulus);
+    for (unsigned p = 0; p < rows.size(); ++p) {
+        for (unsigned b = 0; b < digit_period; ++b) {
+            const auto& r = rows[p][b];
+            for (unsigned c = 0; c < digit_period; ++c) {
+                for (const auto& q : rows) {
+                    const auto& z = q[c];
+                    if ((A*r.weighted*z.weighted + S*r.divisor_sum*z.divisor_sum) % digit_modulus ==
+                        H*r.divisor_mass*z.divisor_mass % digit_modulus) {
+                        masks[p][b] |= Mask(1) << c;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return masks;
+}
+
+std::uint64_t next_allowed(std::uint64_t mask, std::uint64_t start) {
+    // Rotate the nonzero mask so that its first bit is the requested residue.
+    const unsigned offset = start % digit_period;
+    const auto rotated = (mask >> offset) | (mask << ((digit_period - offset) % digit_period));
+    return start + __builtin_ctzll(rotated);
 }
 
 bool residue_filters(const Moments& prefix, unsigned b, unsigned c,
@@ -315,9 +348,11 @@ Integer ceiling_digit(const Integer& weight, const Integer& sigma, const Integer
 }
 
 void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned min_c,
-                    unsigned max_c, unsigned discrete_corner, const ScaledMoments& scaled,
+                    unsigned max_c, unsigned discrete_corner, std::uint64_t length_mask,
+                    const ScaledMoments& scaled,
                     const LeadingDigit& compact, HighResult& result,
                     std::mutex& output) {
+    if (!length_mask || next_allowed(length_mask, min_c) > max_c) return;
     const Integer& weight = prefix.weighted;
     const Integer& sigma = prefix.divisor_sum;
     const Integer mass = 2 * prefix.divisor_mass;
@@ -396,9 +431,10 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
         last_exp = discrete_corner - 1;
     }
     for (std::uint64_t block = 1; block <= last_exp; block *= 2) {
-        const auto lo = static_cast<unsigned>(std::max(block, std::uint64_t(first_exp.get_ui())));
+        const auto earliest = next_allowed(length_mask, std::max(block, std::uint64_t(first_exp.get_ui())));
         const auto hi = static_cast<unsigned>(std::min(2 * block - 1, std::uint64_t(last_exp)));
-        if (lo > hi) continue;
+        if (earliest > hi) continue;
+        const auto lo = static_cast<unsigned>(earliest);
         const Integer a = candidate(lo);
         const Integer z = candidate(hi);
         const Integer least_q = std::max(base_floor, std::min(a, z));
@@ -416,11 +452,14 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
                 if (denominator == 0) continue;
                 Integer length;
                 mpz_fdiv_q(length.get_mpz_t(), numerator.get_mpz_t(), denominator.get_mpz_t());
-                if (length >= lo + 1 && length <= hi + 1)
-                    terminal(q, static_cast<unsigned>(length.get_ui()) - 1);
+                if (length >= lo + 1 && length <= hi + 1) {
+                    const auto c = static_cast<unsigned>(length.get_ui()) - 1;
+                    if (residue_possible(q, c)) terminal(q, c);
+                }
             }
         } else {
-            for (unsigned c = lo; c <= hi; ++c) {
+            for (std::uint64_t index = lo; index <= hi; index = next_allowed(length_mask, index + 1)) {
+                const auto c = static_cast<unsigned>(index);
                 ++result.exponent_tests;
                 const Integer q = candidate(c);
                 if (q >= base_floor && residue_possible(q, c) && divides(q)) terminal(q, c);
@@ -479,6 +518,91 @@ void set_discrete_corner(const Moments& prefix, unsigned order, unsigned exponen
     const Integer Q = 2*(P*P*C*A*(B+1)+(P+1)*(S*P+C*A))+2;
     const Integer R = 4*(A+S+1)*(B+C+2)*(Q+1)*(Q+1)*(Q+1);
     window.discrete_corner = 1+std::max(power_log(p, 2*(S*P+(C+1)*A)), power_log(p, R));
+    if (B+1 < P && C+1 < P && P > Integer(std::max(order,exponent))+1) {
+        // Modulo p the affine pole is impossible when p divides neither
+        // length nor the fixed mass. The last-log bound also clips b.
+        const auto short_end = window.discrete_corner-1;
+        const auto first_end = (std::uint64_t(power_log(p,Q))+1)*short_end
+            + power_log(p, 2*(A*(short_end+1)+S))+2;
+        window.max_b = static_cast<unsigned>(std::min<std::uint64_t>(window.max_b,first_end));
+    }
+}
+
+// The corner bound leaves a short last-exponent row for a large b. Once
+// p^b dominates both digit tails, work with the leading coefficients only.
+bool scan_short_tail(const Moments& prefix, const Window& window, unsigned b, unsigned min_c,
+                     unsigned max_c, std::uint64_t mask, const Integer& p1,
+                     const Integer& weight_factor, const Integer& negative_sigma_tail,
+                     const Integer& mass_factor, HighResult& result, std::mutex& output) {
+    const unsigned edge = window.discrete_corner;
+    if (edge == 0 || b < edge) return false;
+    const unsigned p = window.prime;
+    const auto base_log = std::numeric_limits<unsigned>::digits - 1 - __builtin_clz(p);
+    const auto power_bits = base_log*std::uint64_t(b);
+    if (power_bits < 4096) return false;
+    const unsigned ceiling = std::min(max_c, edge-1);
+    const Integer weight_lead = weight_factor * ((b+1)*p1-1);
+    const Integer sigma_lead = negative_sigma_tail * p;
+    const Integer gap_lead = mass_factor * (b+1) - weight_lead;
+    Integer first, remainder;
+    if (gap_lead > 0) {
+        mpz_fdiv_qr(first.get_mpz_t(), remainder.get_mpz_t(), sigma_lead.get_mpz_t(), gap_lead.get_mpz_t());
+        // The possible exception outside the short row needs full division.
+        if (remainder == 0 && first > min_c && first <= Integer(max_c)+1 &&
+            negative_sigma_tail > first*prefix.weighted)
+            return false;
+    }
+    if (ceiling < min_c) return true;
+    const Integer numerator_cap = weight_lead*ceiling + sigma_lead + 2;
+    const Integer tail_cap = prefix.weighted*(Integer(ceiling)+1) + negative_sigma_tail;
+    const Integer correction_cap = (numerator_cap+1)*tail_cap;
+    if (power_bits < mpz_sizeinbase(correction_cap.get_mpz_t(),2)) return false;
+    if (gap_lead <= 0 || first > ceiling) return true;
+    const auto& residues = terminal_residues();
+    const auto& middle = residues[(p % digit_modulus)/2][b % digit_period];
+    const auto mod_a = (prefix.weighted.get_ui()%digit_modulus)*middle.weighted;
+    const auto mod_s = (prefix.divisor_sum.get_ui()%digit_modulus)*middle.divisor_sum;
+    const auto mod_h = 2*(prefix.divisor_mass.get_ui()%digit_modulus)*middle.divisor_mass;
+    const Integer sum_lead = weight_lead + sigma_lead;
+    const Integer sum_tail = prefix.weighted - negative_sigma_tail;
+    const Integer p_base(p);
+    for (auto index = next_allowed(mask, std::max<std::uint64_t>(min_c, first.get_ui()));
+         index <= ceiling; index = next_allowed(mask,index+1)) {
+        const auto c = static_cast<unsigned>(index);
+        const Integer lead_bottom = gap_lead*(c+1)-sigma_lead;
+        if (lead_bottom <= 0) continue;
+        const Integer lead_top = weight_lead*c + sigma_lead;
+        Integer q;
+        mpz_fdiv_qr(q.get_mpz_t(),remainder.get_mpz_t(),lead_top.get_mpz_t(),lead_bottom.get_mpz_t());
+        if (remainder != 0 || prefix.weighted*c-negative_sigma_tail >
+            q*(negative_sigma_tail-prefix.weighted*(c+1))) ++q;
+        ++result.exponent_tests;
+        if (q <= p || !mpz_odd_p(q.get_mpz_t())) continue;
+        // A necessary condition is W < 2(q+1)(H-W). Its tail is negative,
+        // so a nonpositive leading part can be discarded without p^b.
+        if (2*gap_lead*(q+1) <= weight_lead) continue;
+        if (q.fits_ulong_p()) {
+            const auto value = q.get_ui();
+            if (value % 3 == 0 || value % 5 == 0 || value % 7 == 0 || value % 11 == 0 || value % 13 == 0)
+                continue;
+        }
+        const auto& last = residues[(q.get_ui()%digit_modulus)/2][c%digit_period];
+        if ((mod_a*last.weighted + mod_s*last.divisor_sum)%digit_modulus !=
+            mod_h*last.divisor_mass%digit_modulus) continue;
+        Integer mod_power;
+        mpz_powm_ui(mod_power.get_mpz_t(),p_base.get_mpz_t(),b,q.get_mpz_t());
+        const Integer residue = (sum_lead%q)*mod_power + sum_tail%q;
+        if (!mpz_divisible_p(residue.get_mpz_t(),q.get_mpz_t())) continue;
+        ++result.divisor_candidates;
+        const auto m = power_moments(p_base,b);
+        if (exact_balance(prefix.weighted*m.weighted,prefix.divisor_sum*m.divisor_sum,
+                          2*prefix.divisor_mass*m.divisor_mass,q,c)) {
+            ++result.hits;
+            std::lock_guard<std::mutex> lock(output);
+            std::cout << "equality: " << p << '^' << b << ' ' << q << '^' << c << '\n';
+        }
+    }
+    return true;
 }
 
 // Numeric inputs to DyadicPrimeHighSqueeze245212.degrees. If the
@@ -517,6 +641,7 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
     std::mutex output;
     std::vector<HighResult> results(workers);
     std::vector<std::thread> pool;
+    const auto masks = terminal_masks(prefix);
     for (unsigned worker = 0; worker < workers; ++worker) {
         pool.emplace_back([&, worker] {
             auto& result = results[worker];
@@ -525,15 +650,14 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
                 const unsigned p = window.prime;
                 const Integer p1 = p - 1;
                 const Integer weighted_lead = prefix.weighted * p;
-                const Integer sigma_tail = -prefix.divisor_sum * p1;
+                const Integer negative_sigma_tail = prefix.divisor_sum * p1;
+                const Integer sigma_tail = -negative_sigma_tail;
                 const Integer mass_lead = 2 * prefix.divisor_mass * p1 * p1;
                 Integer power = 1;
                 Integer weighted = 1;
                 Integer divisor_sum = 1;
+                unsigned previous_exact = 0;
                 for (unsigned b = 1; b <= window.max_b; ++b) {
-                    power *= p;
-                    weighted += (b + 1) * power;
-                    divisor_sum += power;
                     const std::uint64_t first_length = std::uint64_t(b) + 1;
                     const auto last_length = window.max_count / first_length;
                     if (last_length < 2) break;
@@ -542,15 +666,31 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
                     const auto c_cap = b > window.corner_b ? std::min(window.max_c, window.corner_c) : window.max_c;
                     const auto max_c = std::min<std::uint64_t>(c_cap, last_length - 1);
                     if (min_length - 1 > max_c) continue;
+                    const auto mask = masks[(p % digit_modulus)/2][b % digit_period];
                     ++result.first_exponents;
+                    const auto start = static_cast<unsigned>(min_length-1);
+                    const auto end = static_cast<unsigned>(max_c);
+                    if (!mask || next_allowed(mask,start)>end) continue;
+                    if (scan_short_tail(prefix,window,b,start,end,mask,p1,weighted_lead,negative_sigma_tail,
+                                        mass_lead,result,output)) continue;
+                    if (b == previous_exact+1) {
+                        power *= p;
+                        weighted += (b+1)*power;
+                        divisor_sum += power;
+                    } else {
+                        mpz_ui_pow_ui(power.get_mpz_t(),p,b);
+                        divisor_sum = (p*power-1)/p1;
+                        weighted = (p*(Integer(b)+1)*power-divisor_sum)/p1;
+                    }
+                    previous_exact = b;
                     const Integer lead = weighted_lead * ((b + 1) * p1 - 1);
                     const ScaledMoments scaled = {power, lead, -sigma_tail * p,
                         mass_lead * (b + 1) - lead, prefix.weighted, sigma_tail};
                     const auto compact = twice_scaled_digit(thirteen_exponent, p, b, power);
                     check_terminal({prefix.weighted * weighted, prefix.divisor_sum * divisor_sum,
                                     prefix.divisor_mass * (b + 1) * power}, p, b,
-                                   static_cast<unsigned>(min_length - 1), static_cast<unsigned>(max_c),
-                                   window.discrete_corner, scaled, compact, result, output);
+                                   start, end,
+                                   window.discrete_corner, mask, scaled, compact, result, output);
                 }
             }
         });

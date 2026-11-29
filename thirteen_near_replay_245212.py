@@ -112,7 +112,11 @@ def windows(exponent, squeeze=True, corner=False, *, order=12, least=13, count_f
             coarse = coarse_rectangle(cofactor, weight, sigma, half_mass, prime)
             max_b, max_c = coarse[:2]
             max_count = (max_b+1) * (max_c+1)
-        if order >= 13 and squeeze and max_b >= 2048:
+        # The native discrete-defect cutoff handles this rectangle directly,
+        # without generating one affine bound for every second exponent.
+        native_corner = (least >= 17 and prime > max(order, exponent)+1 and
+                         max(max_b, max_c)+1 < prime)
+        if order >= 13 and squeeze and max_b >= 2048 and not native_corner:
             bounded, near_b, far_c = far_rectangle(cofactor, weight, sigma, mass, prime, max_b)
             max_b = min(max_b, bounded)
             max_c = min(max_c, max_b+ilog(prime, 2*(weight*(max_b+1)+sigma))+2)

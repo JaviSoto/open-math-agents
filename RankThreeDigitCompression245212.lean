@@ -105,4 +105,23 @@ theorem interval_digit {z w s g rw rs rg e q : ℤ}
       _ ≤ q*d := mul_le_mul_of_nonneg_left lowerD (by omega)
 
 #print axioms interval_digit
+
+/-- An integral leading coefficient decides a comparison once the full
+power exceeds the tail. At an exact leading boundary the tail decides. -/
+theorem sign_from_single_power {head power tail : ℤ} (bound : |tail| < power) :
+    0 < head*power+tail ↔ if head=0 then 0<tail else 0<head := by
+  have wp : 0<power := (abs_nonneg tail).trans_lt bound
+  by_cases zero : head=0
+  · simp [zero]
+  rw [if_neg zero]
+  constructor
+  · intro positive
+    by_contra! neg
+    have grows := mul_le_mul_of_nonneg_right (show head≤ -1 by omega) wp.le
+    linarith only [grows, positive, le_abs_self tail, bound]
+  · intro positive
+    have grows := mul_le_mul_of_nonneg_right (show 1≤head by omega) wp.le
+    linarith only [grows, neg_abs_le tail, bound]
+
+#print axioms sign_from_single_power
 end OMA.RankThreeDigitCompression245212

@@ -7,6 +7,8 @@ namespace OMA.RankThreeDiscreteDefect245212
 open Nat ArithmeticFunction OMA.Smooth245212
 open OMA.CofactorPairPole245212 (defect)
 open OMA.RankThreeFourSmallFar245212 (leading limited)
+open OMA.RankThreeFourSmallAffine245212 (du dc)
+open OMA.RankThreeFourSmallDegree245212 (degree one)
 open OMA.RankThreeFiveRound245212 (firstRoof primeRoof roofs)
 open scoped ArithmeticFunction.sigma
 
@@ -167,4 +169,62 @@ theorem corner {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
   exact cut.elim (fun u => pr.not_ge (u.trans limit)) (fun v => qr.not_ge (v.trans limit))
 
 #print axioms corner
+
+/-- The affine leading coefficient modulo the middle prime is just the
+fixed mass times the two lengths, so the exceptional row is often absent. -/
+theorem no_affine_pole {A S T p b c : ℕ} (pp : p.Prime) (mass : ¬p ∣ 2*T)
+    (bb : b+1<p) (cc : c+1<p) : leading A S (2*T) p c b ≠ 0 := by
+  intro hit
+  let : Fact p.Prime := ⟨pp⟩
+  have z := congrArg (fun x : ℤ=>(x:ZMod p)) hit
+  unfold leading du dc at z
+  push_cast at z
+  simp only [ZMod.natCast_self, zero_mul, zero_sub,add_zero] at z
+  have eq : ((2*T:ℕ):ZMod p)*((b:ZMod p)+1)*((c:ZMod p)+1)=0 := by
+    push_cast
+    linear_combination z
+  have hb : (b:ZMod p)+1 ≠ 0 := by
+    rw [←Nat.cast_one,←Nat.cast_add]
+    exact fun vanish => Nat.not_dvd_of_pos_of_lt (Nat.succ_pos _) bb
+      ((ZMod.natCast_eq_zero_iff ..).mp vanish)
+  have hc : (c:ZMod p)+1 ≠ 0 := by
+    rw [←Nat.cast_one,←Nat.cast_add]
+    exact fun vanish => Nat.not_dvd_of_pos_of_lt (Nat.succ_pos _) cc
+      ((ZMod.natCast_eq_zero_iff ..).mp vanish)
+  exact (mul_ne_zero (mul_ne_zero (fun z0=>mass ((ZMod.natCast_eq_zero_iff ..).mp z0)) hb) hc) eq
+
+theorem clipped_first {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
+    (pc : h.Coprime p) (qc : h.Coprime q) (pq : p < q) (bp : 0 < b) (cp : 0 < c)
+    (bb : b ≤ B) (cc : c ≤ C) (lengthB : B+1 < p) (lengthC : C+1 < p)
+    (hp : ¬p ∣ 2*(h*σ 0 h)) (hq : ¬q ∣ 2*(h*σ 0 h))
+    (hit : OeisA245212.a (h*p^b*q^c) = (σ 1 (h*p^b*q^c) : ℤ)) :
+    let A := W h; let S := σ 1 h
+    let Q := primeRoof A S p B C
+    let E := max (firstRoof A S p C) (Nat.log p (tailBudget A S B C Q)+1)
+    b ≤ degree A S p Q (E-1) := by
+  dsimp only
+  let A := W h
+  let S := σ 1 h
+  let Q := primeRoof A S p B C
+  let E := max (firstRoof A S p C) (Nat.log p (tailBudget A S B C Q)+1)
+  change b ≤ degree A S p Q (E-1)
+  by_cases small : b<E
+  · unfold degree
+    rw [Nat.add_mul,one_mul]
+    omega
+  have pole := no_affine_pole (A:=A) (S:=S) pp hp
+    ((Nat.succ_le_succ bb).trans_lt lengthB) ((Nat.succ_le_succ cc).trans_lt lengthC)
+  obtain ⟨little,top⟩ := roofs (A:=A) (S:=S) (B:=B) pp.one_le cc
+  have qQ : q ≤ Q := (limited hh pp qp pc qc pq cp bb
+    (little.trans ((le_max_left ..).trans (Nat.le_of_not_gt small))) pole hit).trans top
+  rcases corner hh pp qp pc qc pq cp bb cc lengthB.le lengthC.le hq hit with x|y|z
+  · exact (small x).elim
+  · have swapped : OeisA245212.a (h*q^c*p^b) = (σ 1 (h*q^c*p^b) : ℤ) := by
+      rwa [mul_right_comm]
+    change c < E at y
+    have short : c≤E-1 := by omega
+    exact one hh qp pp qc pc pq.ne.symm (by omega) bp pp.one_lt le_rfl qQ short swapped
+  · exact (pole z).elim
+
+#print axioms clipped_first
 end OMA.RankThreeDiscreteDefect245212
