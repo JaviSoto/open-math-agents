@@ -67,6 +67,13 @@ Checking the small integers leaves exactly
 
 as the positive integers for which there is no such odd prime.
 
+Both sharp cutoffs 78 and 192, and the corresponding first-derivative
+classification, had already been established by
+[Krgrocon](https://github.com/Krgrocon/open-math-agents/blob/ffb1878497d69e24d253d1957aaca304f6d60097/research/mo-499750/PrimeDigitSums.pdf)
+in [LeftToSolve #23711](https://github.com/lefttosolve2/open-math-agents/pull/23711).
+The above is an independent short verification of that implication. The
+arbitrary-order first-degree and interval formulas concern a different question.
+
 [KellnerFirstObstruction.lean](KellnerFirstObstruction.lean) proves
 the exact first degree and singleton support from the digit criterion.
 It also proves Alekseyev's implication from the square-root cutoff, with

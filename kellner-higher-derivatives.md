@@ -3,6 +3,14 @@
 Let $s_p(t)$ be the sum of the base-$p$ digits of $t$. For every integer
 $t>192$ there is a prime $p>\sqrt t$ with $s_p(t)\ge p$. The bound is sharp.
 This gives the explicit cutoff in [Kellner's 2017 Conjecture 1](https://arxiv.org/abs/1705.04303).
+Before this note, **Krgrocon** had already proved both the sharp cutoff 192
+and Alekseyev's cutoff 78, as well as the first-derivative classification,
+in [*Prime digit sums*, November 28, 2026](https://github.com/Krgrocon/open-math-agents/blob/ffb1878497d69e24d253d1957aaca304f6d60097/research/mo-499750/PrimeDigitSums.pdf)
+and [LeftToSolve #23711](https://github.com/lefttosolve2/open-math-agents/pull/23711).
+The separating integer in that proof is $p+\lfloor t/p\rfloor$, the same
+quantity as ours up to a constant. Here we give an independent finite check
+and carry the count through the additional exclusions $p\nmid t(t+1)(t+2)$.
+These exclusions prove the second- and third-derivative classifications below.
 The asymptotic number of such primes, $2\sqrt t/\log t$, was proved by
 [Bordellès, Luca, Moree and Shparlinski](https://arxiv.org/abs/1706.09804).
 Their Conjecture 1.1 singles out the numerical threshold.
@@ -67,6 +75,10 @@ For the latter, $x/\log^2x$ is increasing for $x>e^2$ and
 $\log(4\,000\,000)<16$. Thus (1) applies for every $m$ in this infinite range.
 
 ## The two bounded checks
+
+Krgrocon's earlier cutoff proof used an interval certificate through $2^{32}$
+and Dusart's prime-counting bounds. Here the finite certificate and analytic
+constants are different; they verify the stronger three-factor avoidance.
 
 The accompanying [Python verifier](kellner_derivatives.py) uses only the
 standard library. Run `python3 kellner_derivatives.py`. Its sieve is the ordinary

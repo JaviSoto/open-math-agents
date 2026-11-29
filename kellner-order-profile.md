@@ -16,6 +16,9 @@ $$[1,k^2+k-1]\cap\mathbb Z\subseteq S_k,\qquad
 [Kellner's Theorem 14](https://cs.uwaterloo.ca/journals/JIS/VOL27/Kellner/kell2.pdf)
 established finiteness of each $S_k$. Equations (1) and (2) locate the boundary
 as the order varies. There is also a limiting denominator profile *below* the boundary.
+For fixed first derivative, [Krgrocon's earlier proof](https://github.com/lefttosolve2/open-math-agents/pull/23711)
+established the numerical 78/192 digit thresholds and the exact list $S_1$.
+The moving-order laws here do not use those thresholds or their finite verification.
 Let $M=\sqrt t$, and suppose $k/M\to\lambda$ as $t\to\infty$, with $0\le\lambda\le1$.
 Write $u_+=\max(u,0)$ and $\{u\}=u-\lfloor u\rfloor$. Then
 
