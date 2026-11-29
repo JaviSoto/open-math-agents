@@ -502,22 +502,37 @@ unsigned power_log(unsigned prime, const Integer& value) {
 
 void set_discrete_corner(const Moments& prefix, unsigned order, unsigned exponent, Window& window) {
     const unsigned p = window.prime;
-    if (p <= std::max(order, exponent) || window.max_b < 32 || window.max_b >= p) return;
+    if (p <= std::max(order, exponent) || window.max_b < 32) return;
     const Integer& A = prefix.weighted;
     const Integer& S = prefix.divisor_sum;
-    if (window.max_c == std::numeric_limits<unsigned>::max()) {
-        const auto next = std::uint64_t(window.max_b) + power_log(p, 2 * (A*(window.max_b+1)+S)) + 2;
-        if (next >= p) return;
-        window.max_c = static_cast<unsigned>(next);
-    }
-    if (window.max_c < 32 || window.max_c >= p) return;
     const Integer B = window.max_b;
-    const Integer C = window.max_c;
+    auto c_bound = window.max_c;
+    if (c_bound == std::numeric_limits<unsigned>::max()) {
+        const auto next = std::uint64_t(window.max_b) + power_log(p, 2 * (A*(B+1)+S)) + 2;
+        if (next >= std::numeric_limits<unsigned>::max()) return;
+        c_bound = static_cast<unsigned>(next);
+    }
+    if (c_bound < 32) return;
+    const Integer C = c_bound;
     const Integer P = p;
-    // RankThreeDiscreteDefect245212.corner with two finite length bounds.
+    unsigned first_threshold = 0;
+    if (window.max_b >= p || c_bound >= p) {
+        // RankThreeLargeLastPrime245212.above: for b >= K,
+        // W(p^b)/((b+1)p^b) >= 1 + K/((K+1)p). The strict inequality
+        // from the last prime then gives q > L, larger than both lengths.
+        constexpr unsigned K = 32;
+        const Integer L = std::max(B,C) + 1;
+        const Integer H = 2 * prefix.divisor_mass;
+        if (2*L*H*(K+1)*P > (2*L+1)*A*((K+1)*P+K)) return;
+        first_threshold = K;
+    }
+    window.max_c = c_bound;
+    // RankThreeDiscreteDefect245212.corner_above_lengths. The affine
+    // exceptional row is still tested by both terminal scan paths.
     const Integer Q = 2*(P*P*C*A*(B+1)+(P+1)*(S*P+C*A))+2;
     const Integer R = 4*(A+S+1)*(B+C+2)*(Q+1)*(Q+1)*(Q+1);
-    window.discrete_corner = 1+std::max(power_log(p, 2*(S*P+(C+1)*A)), power_log(p, R));
+    const auto corner = 1+std::max(power_log(p, 2*(S*P+(C+1)*A)), power_log(p, R));
+    window.discrete_corner = std::max(first_threshold, corner);
     if (B+1 < P && C+1 < P && P > Integer(std::max(order,exponent))+1) {
         // Modulo p the affine pole is impossible when p divides neither
         // length nor the fixed mass. The last-log bound also clips b.

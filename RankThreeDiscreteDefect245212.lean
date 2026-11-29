@@ -118,9 +118,9 @@ private theorem tail_cap {A S B C BB CC p q Q : ℤ}
   dsimp [M] at X Y Z
   nlinarith only [X,Y,Z,mul_nonneg m0 u0]
 
-theorem corner {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
+theorem corner_above_lengths {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
     (pc : h.Coprime p) (qc : h.Coprime q) (pq : p < q) (cp : 0 < c)
-    (bb : b ≤ B) (cc : c ≤ C) (lengthB : B+1 ≤ p) (lengthC : C+1 ≤ p)
+    (bb : b ≤ B) (cc : c ≤ C) (lengthB : b+1 < q) (lengthC : c+1 < q)
     (hq : ¬q ∣ 2*(h*σ 0 h))
     (hit : OeisA245212.a (h*p^b*q^c) = (σ 1 (h*p^b*q^c) : ℤ)) :
     let A := W h; let S := σ 1 h; let T := h*σ 0 h
@@ -144,7 +144,7 @@ theorem corner {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
   have Qp : R < q^c := small.trans_le ((Nat.pow_le_pow_right pp.pos ((le_max_right ..).trans ec)).trans
     (Nat.pow_le_pow_left pq.le _))
   have z := separated (A:=A) (S:=S) qp pp.two_le pq hq (Nat.succ_pos _) (Nat.succ_pos _)
-    ((Nat.succ_le_succ bb).trans_lt (lengthB.trans_lt pq)) ((Nat.succ_le_succ cc).trans_lt (lengthC.trans_lt pq))
+    lengthB lengthC
   obtain ⟨ps,pw⟩ := OMA.ComplementaryLocal245212.moments pp b
   obtain ⟨qs,qw⟩ := OMA.ComplementaryLocal245212.moments qp c
   have balances := OMA.CofactorPairPole245212.balance hh pp qp pc qc pq.ne hit
@@ -167,6 +167,19 @@ theorem corner {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
   have limit : |X|+|Y|+|Z| ≤ (R:ℤ) := by
     simpa only [X,Y,Z,R,tailBudget,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one] using rr
   exact cut.elim (fun u => pr.not_ge (u.trans limit)) (fun v => qr.not_ge (v.trans limit))
+
+theorem corner {h p q b c B C : ℕ} (hh : 0 < h) (pp : p.Prime) (qp : q.Prime)
+    (pc : h.Coprime p) (qc : h.Coprime q) (pq : p < q) (cp : 0 < c)
+    (bb : b ≤ B) (cc : c ≤ C) (lengthB : B+1 ≤ p) (lengthC : C+1 ≤ p)
+    (hq : ¬q ∣ 2*(h*σ 0 h))
+    (hit : OeisA245212.a (h*p^b*q^c) = (σ 1 (h*p^b*q^c):ℤ)) :
+    let A := W h; let S := σ 1 h; let T := h*σ 0 h
+    let Q := primeRoof A S p B C
+    let E := max (firstRoof A S p C) (Nat.log p (tailBudget A S B C Q)+1)
+    b < E ∨ c < E ∨ leading A S (2*T) p c b = 0 :=
+  corner_above_lengths hh pp qp pc qc pq cp bb cc
+    ((Nat.succ_le_succ bb).trans_lt (lengthB.trans_lt pq))
+    ((Nat.succ_le_succ cc).trans_lt (lengthC.trans_lt pq)) hq hit
 
 #print axioms corner
 
