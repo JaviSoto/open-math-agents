@@ -69,10 +69,13 @@ def large_factor_exceptions(primes):
     return exceptions
 
 
-def cover(primes):
-    """Cover disjoint contiguous [a,b] using primes in (b+2,a+L]."""
-    a, blocks = START, []
-    while a < END:
+def cover(primes, start=START, end=END, order=3):
+    """Cover disjoint contiguous [a,b] using primes in (b+2,a+L].
+
+    Allow up to order primes to divide the consecutive numerator factors.
+    """
+    a, blocks = start, []
+    while a < end:
         chosen = None
         widths = {max(8, a * i // (8 * a.bit_length())) for i in range(2, 15)}
         # Irregular small gaps may require a width not on this grid.
@@ -80,17 +83,17 @@ def cover(primes):
             widths.update(range(5, a // 3))
         for width in widths:
             last = bisect_right(primes, a + width)
-            need = width * width // a + 7
+            need = width * width // a + order + 4
             if last < need:
                 continue
-            b = min(END - 1, primes[last - need] - 3)
+            b = min(end - 1, primes[last - need] - 3)
             if b >= a and (chosen is None or (b, -width) > chosen):
                 chosen = (b, -width)
         assert chosen is not None, (a, "no interval")
         b, neg_width = chosen
         width = -neg_width
         count = bisect_right(primes, a + width) - bisect_right(primes, b + 2)
-        assert a <= b and count > width * width // a + 6
+        assert a <= b and count > width * width // a + order + 3
         blocks.append((a, b, width, count))
         a = b + 1
     return blocks
