@@ -19,7 +19,7 @@ import sqlite3
 import subprocess
 
 from fixed_least_batch_245212 import coefficients
-from least53_first_order_245212 import certify_first_order
+from fixed_count_projective_245212 import certify_projected
 from thirteen_near_replay_245212 import windows
 
 
@@ -43,17 +43,25 @@ def segments(low, high, largest):
         first = last+1
 
 
-def obtain(db, binary, binary_hash, args, payload, expected):
+def receipt_key(binary_hash, args, payload):
     signature = [binary_hash, args, sha256(payload).hexdigest()]
-    key = sha256(json.dumps(signature).encode()).hexdigest()
+    return sha256(json.dumps(signature).encode()).hexdigest()
+
+
+def check_report(report, expected):
+    if not report.startswith(expected) or not report.endswith(" equalities=0") or "\n" in report:
+        raise ValueError(f"Verifier did not certify {expected.strip()}: {report}")
+
+
+def obtain(db, binary, binary_hash, args, payload, expected):
+    key = receipt_key(binary_hash, args, payload)
     old = db.execute("SELECT output FROM replay_receipts WHERE digest=?", (key,)).fetchone()
     if old is None:
         report = subprocess.run([str(binary), *map(str, args)], input=payload,
                                 stdout=subprocess.PIPE, check=True).stdout.decode().strip()
     else:
         report = old[0]
-    if not report.startswith(expected) or not report.endswith(" equalities=0") or "\n" in report:
-        raise ValueError(f"Verifier did not certify {expected.strip()}: {report}")
+    check_report(report, expected)
     if old is None:
         with db:
             db.execute("INSERT OR IGNORE INTO replay_receipts VALUES (?, ?)", (key, report))
@@ -64,6 +72,8 @@ def obtain(db, binary, binary_hash, args, payload, expected):
 def partial_inputs(order, least, exponent, floor, low, high, chunk):
     rows = iter(windows(exponent, corner=True, order=order, least=least, count_floor=floor))
     row = next(rows, None)
+    while row is not None and row[0] < low:
+        row = next(rows, None)
     for first, last in segments(low, high, chunk):
         lines = []
         while row is not None and row[0] <= last:
@@ -76,13 +86,40 @@ def partial_inputs(order, least, exponent, floor, low, high, chunk):
         raise ValueError(f"Unexpected prime {row[0]} above the full interval {low}..{high}")
 
 
+def partial_request(order, least, exponent, floor, first, last, low, high, workers):
+    args = ["--dyadic-near-range", order, least, exponent, floor, first, last, workers]
+    expected = (f"partial order={order} least={least} a={exponent} floor={floor} "
+                f"middle={first}..{last} full_near={low}..{high} below_floor=not_checked ")
+    return args, expected
+
+
+def covered_prefix(db, binary_hash, order, least, exponent, old_floor, workers, chunk, high):
+    # A lower count floor covered a superset at every prime. Trust only the
+    # contiguous prefix with exact matches for native command and input.
+    _, low, old_high = geometry(order, least, exponent, old_floor)
+    checked = 0
+    next_prime = low
+    for first, last, payload in partial_inputs(order, least, exponent, old_floor, low, old_high, chunk):
+        args, expected = partial_request(order, least, exponent, old_floor, first, last, low, old_high, workers)
+        key = receipt_key(binary_hash, args, payload)
+        saved = db.execute("SELECT output FROM replay_receipts WHERE digest=?", (key,)).fetchone()
+        if saved is None:
+            break
+        check_report(saved[0], expected)
+        checked += 1
+        next_prime = last+1
+        if next_prime > high:
+            break
+    return next_prime, checked
+
+
 def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers):
     prefix = f"order={order} least={least} a={exponent}"
     _, _, upper = geometry(order, least, exponent, count)
-    if upper >= 2**27:
+    if upper >= 2**20:
         # The exact rational interval often leaves a handful of integers
         # even when the coarse prime window would require a large sieve.
-        checked = certify_first_order(order, least, exponent, count)
+        checked = certify_projected(order, least, exponent, count)
         if checked["status"] == "proved":
             print(f"Analytic {prefix} count={count} middle_through={upper} "
                   f"orientations={len(checked['rows'])} equalities=0", flush=True)
@@ -91,7 +128,7 @@ def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, worker
     return obtain(db, binary, binary_hash, args, b"", f"{prefix} count={count} ")
 
 
-def replay(db, binary, order, least, exponent, floor, workers, chunk):
+def replay(db, binary, order, least, exponent, floor, workers, chunk, reuse_floor=None):
     first_product, low, high = geometry(order, least, exponent, floor)
     with binary.open("rb") as executable:
         binary_hash = file_digest(executable, "sha256").hexdigest()
@@ -106,11 +143,18 @@ def replay(db, binary, order, least, exponent, floor, workers, chunk):
         command = [str(binary), "--dyadic-near", str(order), str(least), str(exponent), str(floor), str(workers)]
         subprocess.run(command, input=b"", check=True)
     else:
-        for first, last, payload in partial_inputs(order, least, exponent, floor, low, high, chunk):
-            args = ["--dyadic-near-range", order, least, exponent, floor, first, last, workers]
-            expected = f"partial {prefix} floor={floor} middle={first}..{last} full_near={low}..{high} below_floor=not_checked "
-            reused += obtain(db, binary, binary_hash, args, payload, expected)
-            checked += 1
+        start = low
+        if reuse_floor is not None:
+            start, prior = covered_prefix(db, binary_hash, order, least, exponent, reuse_floor, workers, chunk, high)
+            if prior:
+                print(f"Reused {prior} lower-floor receipts for middle primes {low}..{min(high,start-1)}", flush=True)
+                checked += prior
+                reused += prior
+        if start <= high:
+            for first, last, payload in partial_inputs(order, least, exponent, floor, start, high, chunk):
+                args, expected = partial_request(order, least, exponent, floor, first, last, low, high, workers)
+                reused += obtain(db, binary, binary_hash, args, payload, expected)
+                checked += 1
     print(f"Complete low side for {prefix}: {checked} receipts ({reused} reused), zero equalities")
 
 
@@ -124,16 +168,20 @@ def main():
     cli.add_argument("--count-floor", type=int, default=0)
     cli.add_argument("--workers", type=int, default=1)
     cli.add_argument("--max-chunk", type=int, default=1_000_000)
+    cli.add_argument("--reuse-floor", type=int,
+                     help="reuse a contiguous prefix checked at this lower count floor with the same binary and chunk size")
     args = cli.parse_args()
     if (not args.binary.is_file() or not args.state.parent.is_dir()
         or not 1 <= args.order < 2**32-1 or not 1 <= args.exponent < 2**32-1
         or not 17 <= args.least < 2**32-1 or not 0 <= args.count_floor < 2**32-1
         or not 1 <= args.workers <= 30 or args.max_chunk < 1):
         cli.error("Expected a verifier, a state path in an existing directory, valid unsigned bounds and 1–30 workers")
+    if args.reuse_floor is not None and not 0 <= args.reuse_floor < args.count_floor:
+        cli.error("The reused count floor must be lower than the current count floor")
     with closing(sqlite3.connect(args.state, timeout=60)) as db:
         db.execute("CREATE TABLE IF NOT EXISTS replay_receipts (digest TEXT PRIMARY KEY, output TEXT NOT NULL)")
         replay(db, args.binary.resolve(), args.order, args.least, args.exponent,
-               args.count_floor, args.workers, args.max_chunk)
+               args.count_floor, args.workers, args.max_chunk, args.reuse_floor)
 
 
 if __name__ == "__main__":

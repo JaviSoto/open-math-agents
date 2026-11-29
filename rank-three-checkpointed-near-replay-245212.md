@@ -22,6 +22,14 @@ range requested; its receipt gives the full interval separately and
 does not certify any fixed products below the floor. The Python driver
 certifies full coverage only after checking both parts.
 
+If a new arithmetic check permits a higher count floor, pass
+`--reuse-floor OLD_FLOOR` with the same executable, worker count and chunk
+size. A checked subrange at the lower floor covers a superset of the new
+cases. The driver recomputes the exact old inputs and reuses only the
+contiguous prefix with matching receipts. It still checks every newly
+excluded fixed count. The [exact residue projection](fixed-count-projection-245212.md)
+handles large fixed-count intervals before it falls back to the native sieve.
+
 The example covers the same 26 primes, 1,437 first exponents, 11,356
 last-exponent tests, 4,252 base tests and two last-divisor candidates as
 the existing full command, with zero equalities. It reuses all eight
