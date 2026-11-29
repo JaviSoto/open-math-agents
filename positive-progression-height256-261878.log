@@ -1,0 +1,4 @@
+N=256 parameter triples=831,176; blocks=5,466,895,860; matching keys=0; fractional collisions=0
+real 284.61
+user 1075.74
+sys 18.97
