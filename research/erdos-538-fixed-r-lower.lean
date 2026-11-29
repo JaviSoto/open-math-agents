@@ -9670,3 +9670,550 @@ end E538Lower2
 #print axioms E538Lower2.good_mass_half
 #print axioms E538Lower2.lower_from_union
 #print axioms E538Lower2.fixed_r_liminf
+
+-- ===== erdos538-sqfree.lean =====
+/-!
+# Erdős 538: toward the exact squarefree harmonic constant `6/π²` (local)
+
+Goal: `Σ_{n ≤ N, n squarefree} 1/n = (6/π²) log N + O(1)`, which would raise the fixed-`r` lower constant from
+`j/258` (`E538Lower2.fixed_r_liminf`, which uses squarefree mass `≥ H_N/2`) to `(6/π²) · j/129 ≈ j/212.2`.
+
+* `hasSum_moebius_two`: `Σ_{n ≥ 1} μ(n)/n² = 6/π²` (from Mathlib's `L(ζ, s) L(μ, s) = 1` for `Re s > 1`
+  and `ζ(2) = π²/6`).
+-/
+
+open scoped LSeries.notation ArithmeticFunction.Moebius ArithmeticFunction.zeta
+open Real
+
+namespace E538Sqfree
+
+/-- **`Σ μ(n)/n² = 6/π²`.** -/
+theorem hasSum_moebius_two :
+    HasSum (fun n : ℕ => ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n : ℝ) ^ 2) (6 / π ^ 2) := by
+  have hs : 1 < (2 : ℂ).re := by norm_num
+  have h1 := ArithmeticFunction.LSeries_zeta_mul_Lseries_moebius hs
+  rw [ArithmeticFunction.LSeries_zeta_eq_riemannZeta hs, riemannZeta_two] at h1
+  have hpi : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hL : LSeries (fun n => ((ArithmeticFunction.moebius n : ℤ) : ℂ)) 2 = ((6 / π ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    field_simp
+    linear_combination 6 * h1
+  have hsum : LSeriesSummable (fun n => ((ArithmeticFunction.moebius n : ℤ) : ℂ)) 2 :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr (by norm_num)
+  have hh := hsum.LSeriesHasSum
+  rw [hL] at hh
+  have hterm : LSeries.term (fun n => ((ArithmeticFunction.moebius n : ℤ) : ℂ)) 2
+      = fun n => ((((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n : ℝ) ^ 2 : ℝ) : ℂ) := by
+    ext n
+    rw [LSeries.term_def]
+    split_ifs with hn
+    · subst hn; simp
+    · push_cast
+      congr 1
+      rw [show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num, Complex.cpow_natCast]
+  unfold LSeriesHasSum at hh
+  rw [hterm] at hh
+  exact Complex.hasSum_ofReal.mp hh
+
+/-- `d² ∣ b² a` with `a` squarefree forces `d ∣ b`. -/
+lemma dvd_of_sq_dvd_sq_mul {d b a : ℕ} (hd : d ≠ 0) (hb : b ≠ 0) (ha : a ≠ 0) (hsq : Squarefree a)
+    (h : d ^ 2 ∣ b ^ 2 * a) : d ∣ b := by
+  rw [← Nat.factorization_le_iff_dvd hd hb]
+  intro p
+  have h2 := (Nat.factorization_le_iff_dvd (pow_ne_zero 2 hd) (Nat.mul_ne_zero (pow_ne_zero 2 hb) ha)).mpr h p
+  rw [Nat.factorization_pow, Nat.factorization_mul (pow_ne_zero 2 hb) ha, Nat.factorization_pow] at h2
+  simp only [Finsupp.smul_apply, Finsupp.add_apply, smul_eq_mul] at h2
+  have := hsq.natFactorization_le_one p
+  omega
+
+/-- **Squarefree indicator.** `1_{squarefree}(n) = Σ_{d² ∣ n} μ(d)` for `n ≥ 1`. -/
+theorem sqfree_indicator (n : ℕ) (hn : 0 < n) :
+    (if Squarefree n then (1 : ℤ) else 0)
+      = ∑ d ∈ n.divisors.filter (fun d => d ^ 2 ∣ n), ArithmeticFunction.moebius d := by
+  obtain ⟨a, b, ha, hb, hab, hsq⟩ := Nat.sq_mul_squarefree_of_pos hn
+  have hset : n.divisors.filter (fun d => d ^ 2 ∣ n) = b.divisors := by
+    ext d
+    simp only [Finset.mem_filter, Nat.mem_divisors]
+    constructor
+    · rintro ⟨⟨hdn, _⟩, hd2⟩
+      have hd : d ≠ 0 := by
+        rintro rfl
+        have := zero_dvd_iff.mp hdn
+        omega
+      exact ⟨dvd_of_sq_dvd_sq_mul hd hb.ne' ha.ne' hsq (by rw [hab]; exact hd2), hb.ne'⟩
+    · rintro ⟨hdb, _⟩
+      refine ⟨⟨?_, hn.ne'⟩, ?_⟩
+      · rw [← hab]; exact (hdb.trans (dvd_pow_self b two_ne_zero)).mul_right a
+      · rw [← hab]; exact (pow_dvd_pow_of_dvd hdb 2).mul_right a
+  rw [hset]
+  have hmz : ∑ d ∈ b.divisors, ArithmeticFunction.moebius d = if b = 1 then 1 else 0 := by
+    have := congrArg (fun f => f b) ArithmeticFunction.moebius_mul_coe_zeta
+    simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at this
+    exact this
+  rw [hmz]
+  have hiff : Squarefree n ↔ b = 1 := by
+    constructor
+    · intro h
+      have : b * b ∣ n := by rw [← hab]; exact ⟨a, by ring⟩
+      exact Nat.isUnit_iff.mp (h b this)
+    · intro h; rw [← hab, h, one_pow, one_mul]; exact hsq
+  by_cases h : b = 1
+  · rw [if_pos (hiff.mpr h), if_pos h]
+  · rw [if_neg (fun h' => h (hiff.mp h')), if_neg h]
+
+end E538Sqfree
+
+#print axioms E538Sqfree.hasSum_moebius_two
+#print axioms E538Sqfree.sqfree_indicator
+
+-- ===== erdos538-sqfree-harm.body.lean =====
+/-
+# Erdős 538: the squarefree harmonic sum (body; via `erdos538-combine-lower.py`)
+
+`S(N) = Σ_{n ≤ N, squarefree} 1/n`, `A_N = Σ_{d ≤ N} μ(d)/d²`.
+* `S_swap`: `S(N) = Σ_{d ≤ N} μ(d) Σ_{n ≤ N, d² ∣ n} 1/n` (from `E538Sqfree.sqfree_indicator`).
+* `err_bound`: `0 ≤ H_{⌊N/d²⌋} − (log N − 2 log d) ≤ 1 + 2 log d`.
+* `sum_log_div_sq`: `Σ_{d ≤ N} log d / d² ≤ 6`; `sum_inv_sq_two`: `Σ_{d ≤ N} 1/d² ≤ 2`.
+* `sqfree_harmonic_finite`: `log N · A_N − 26 ≤ S(N)` for `N ≥ 1`.
+* `A_tendsto`: `A_N → 6/π²` (`E538Sqfree.hasSum_moebius_two`).
+* `sqfree_harmonic`: for `η > 0`, eventually `(6/π² − η) log N − 26 ≤ S(N)`.
+-/
+
+namespace E538SqHarm
+
+open Finset Real Filter Topology
+
+noncomputable def S (N : ℕ) : ℝ := ∑ n ∈ (Icc 1 N).filter Squarefree, (1 : ℝ) / n
+
+noncomputable def A (N : ℕ) : ℝ :=
+  ∑ d ∈ Icc 1 N, ((ArithmeticFunction.moebius d : ℤ) : ℝ) / (d : ℝ) ^ 2
+
+lemma S_swap (N : ℕ) :
+    S N = ∑ d ∈ Icc 1 N, ((ArithmeticFunction.moebius d : ℤ) : ℝ) *
+      ∑ n ∈ (Icc 1 N).filter (fun n => d ^ 2 ∣ n), (1 : ℝ) / n := by
+  classical
+  unfold S
+  rw [sum_filter]
+  have h1 : ∀ n ∈ Icc 1 N, (if Squarefree n then (1 : ℝ) / n else 0)
+      = ∑ d ∈ Icc 1 N, (if d ^ 2 ∣ n then ((ArithmeticFunction.moebius d : ℤ) : ℝ) * (1 / n) else 0) := by
+    intro n hn
+    have hn' := mem_Icc.mp hn
+    have hi := E538Sqfree.sqfree_indicator n (by omega)
+    have hset : n.divisors.filter (fun d => d ^ 2 ∣ n) = (Icc 1 N).filter (fun d => d ^ 2 ∣ n) := by
+      ext d
+      simp only [mem_filter, Nat.mem_divisors, mem_Icc]
+      constructor
+      · rintro ⟨⟨hdn, _⟩, hd2⟩
+        exact ⟨⟨Nat.pos_of_dvd_of_pos hdn (by omega), (Nat.le_of_dvd (by omega) hdn).trans hn'.2⟩, hd2⟩
+      · rintro ⟨_, hd2⟩
+        exact ⟨⟨(dvd_pow_self d two_ne_zero).trans hd2, by omega⟩, hd2⟩
+    rw [hset] at hi
+    have hc : (if Squarefree n then (1 : ℝ) else 0)
+        = ∑ d ∈ (Icc 1 N).filter (fun d => d ^ 2 ∣ n), ((ArithmeticFunction.moebius d : ℤ) : ℝ) := by
+      have := congrArg (fun z : ℤ => (z : ℝ)) hi
+      push_cast at this
+      exact this
+    rw [← sum_filter, ← sum_mul, ← hc]
+    split_ifs <;> simp
+  rw [sum_congr rfl h1, sum_comm]
+  refine sum_congr rfl (fun d _ => ?_)
+  rw [sum_filter, mul_sum]
+  exact sum_congr rfl (fun n _ => by split_ifs <;> simp)
+
+lemma inner_eq (N d : ℕ) (hd : 0 < d) :
+    ∑ n ∈ (Icc 1 N).filter (fun n => d ^ 2 ∣ n), (1 : ℝ) / n
+      = (1 / (d : ℝ) ^ 2) * E538Moment.Hs (N / d ^ 2) := by
+  have := E538Moment.harm_mult N (d ^ 2) (pow_pos hd 2)
+  push_cast at this
+  exact this
+
+/-- `0 ≤ H_{⌊N/d²⌋} − (log N − 2 log d) ≤ 1 + 2 log d`. -/
+lemma err_bound (N d : ℕ) (hN : 1 ≤ N) (hd : 1 ≤ d) :
+    0 ≤ E538Moment.Hs (N / d ^ 2) - (log N - 2 * log d) ∧
+      E538Moment.Hs (N / d ^ 2) - (log N - 2 * log d) ≤ 1 + 2 * log d := by
+  set m := N / d ^ 2 with hm
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hlogd : 0 ≤ log (d : ℝ) := Real.log_nonneg (by exact_mod_cast hd)
+  have hlogN : 0 ≤ log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have hlt : N < d ^ 2 * (m + 1) := Nat.lt_mul_div_succ N (pow_pos hd 2)
+  have hltR : (N : ℝ) ≤ (d : ℝ) ^ 2 * ((m : ℝ) + 1) := by exact_mod_cast hlt.le
+  have hlow : log N ≤ 2 * log d + log ((m : ℝ) + 1) := by
+    have h := Real.log_le_log hNpos hltR
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at h
+    push_cast at h; linarith
+  have hHl := E538Moment.Hs_lower m
+  refine ⟨by push_cast at hHl; linarith, ?_⟩
+  rcases Nat.eq_zero_or_pos m with h0 | hpos
+  · have : E538Moment.Hs m = 0 := by rw [h0]; simp [E538Moment.Hs]
+    rw [this]; linarith
+  · have hHu := E538Moment.Hs_upper m
+    have hmR : (0 : ℝ) < m := by exact_mod_cast hpos
+    have hmd : (m : ℝ) * (d : ℝ) ^ 2 ≤ N := by
+      have := Nat.div_mul_le_self N (d ^ 2)
+      rw [← hm] at this
+      exact_mod_cast this
+    have hup : log (m : ℝ) + 2 * log d ≤ log N := by
+      have h := Real.log_le_log (by positivity) hmd
+      rw [Real.log_mul hmR.ne' (by positivity), Real.log_pow] at h
+      push_cast at h; linarith
+    linarith
+
+lemma log_le_two_sqrt (d : ℕ) (hd : 1 ≤ d) : log (d : ℝ) ≤ 2 * √(d : ℝ) := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hs : 0 < √(d : ℝ) := Real.sqrt_pos.mpr hd0
+  have h1 : log (d : ℝ) = 2 * log (√(d : ℝ)) := by rw [Real.log_sqrt hd0.le]; ring
+  have h2 := Real.log_le_sub_one_of_pos hs
+  linarith
+
+lemma sum_log_div_sq (N : ℕ) : ∑ d ∈ Icc 1 N, log (d : ℝ) / (d : ℝ) ^ 2 ≤ 6 := by
+  rcases Nat.eq_zero_or_pos N with h0 | hN
+  · subst h0; simp
+  have hIoc : Icc 1 N = Ioc 0 N := by ext x; simp only [mem_Icc, mem_Ioc]; omega
+  have h3 := ZetaLean.Mertens.sum_inv_mul_sqrt_le N hN
+  have hsN : (0 : ℝ) < 2 / √(N : ℝ) := by
+    have : (0 : ℝ) < √(N : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hN)
+    positivity
+  calc ∑ d ∈ Icc 1 N, log (d : ℝ) / (d : ℝ) ^ 2
+      ≤ ∑ d ∈ Icc 1 N, 2 * ((d : ℝ) * √(d : ℝ))⁻¹ := by
+        refine sum_le_sum (fun d hd => ?_)
+        have hd1 := (mem_Icc.mp hd).1
+        have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
+        have hs : 0 < √(d : ℝ) := Real.sqrt_pos.mpr hd0
+        have hss : √(d : ℝ) * √(d : ℝ) = d := Real.mul_self_sqrt hd0.le
+        have e : 2 * ((d : ℝ) * √(d : ℝ))⁻¹ = 2 * √(d : ℝ) / (d : ℝ) ^ 2 := by
+          field_simp
+          nlinarith [hss]
+        rw [e]
+        exact div_le_div_of_nonneg_right (log_le_two_sqrt d hd1) (by positivity)
+    _ = 2 * ∑ d ∈ Ioc 0 N, ((d : ℝ) * √(d : ℝ))⁻¹ := by rw [← mul_sum, hIoc]
+    _ ≤ 6 := by linarith
+
+lemma sum_inv_sq_two (N : ℕ) : ∑ d ∈ Icc 1 N, (1 : ℝ) / (d : ℝ) ^ 2 ≤ 2 := by
+  classical
+  have hsplit := sum_filter_add_sum_filter_not (Icc 1 N) (fun d => d = 1) (fun d => (1 : ℝ) / (d : ℝ) ^ 2)
+  have h1 : ∑ d ∈ (Icc 1 N).filter (fun d => d = 1), (1 : ℝ) / (d : ℝ) ^ 2 ≤ 1 := by
+    calc _ ≤ ∑ d ∈ ({1} : Finset ℕ), (1 : ℝ) / (d : ℝ) ^ 2 :=
+          sum_le_sum_of_subset_of_nonneg (fun d hd => by
+            rw [mem_singleton]; exact (mem_filter.mp hd).2) (fun _ _ _ => by positivity)
+      _ = 1 := by norm_num
+  have h2 : ∑ d ∈ (Icc 1 N).filter (fun d => ¬ d = 1), ((1 : ℚ) / d) ^ 2 ≤ 1 / (1 : ℕ) := by
+    refine E538Pair.tail_inv_sq _ 1 le_rfl (fun d hd => ?_)
+    obtain ⟨hI, hd1⟩ := mem_filter.mp hd
+    have := (mem_Icc.mp hI).1
+    omega
+  have h2' : ∑ d ∈ (Icc 1 N).filter (fun d => ¬ d = 1), (1 : ℝ) / (d : ℝ) ^ 2 ≤ 1 := by
+    have := (Rat.cast_le (K := ℝ)).mpr h2
+    push_cast at this
+    simpa [div_pow] using this
+  linarith
+
+/-- **Squarefree harmonic sum, finite form.** `log N · A_N − 26 ≤ S(N)` for `N ≥ 1`. -/
+theorem sqfree_harmonic_finite (N : ℕ) (hN : 1 ≤ N) : log (N : ℝ) * A N - 26 ≤ S N := by
+  rw [S_swap]
+  have hterm : ∀ d ∈ Icc 1 N,
+      ((ArithmeticFunction.moebius d : ℤ) : ℝ) / (d : ℝ) ^ 2 * log N
+        - (4 * log (d : ℝ) / (d : ℝ) ^ 2 + 1 / (d : ℝ) ^ 2)
+      ≤ ((ArithmeticFunction.moebius d : ℤ) : ℝ) *
+          ∑ n ∈ (Icc 1 N).filter (fun n => d ^ 2 ∣ n), (1 : ℝ) / n := by
+    intro d hd
+    have hd1 := (mem_Icc.mp hd).1
+    have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
+    rw [inner_eq N d hd1]
+    obtain ⟨hX0, hX1⟩ := err_bound N d hN hd1
+    set X := E538Moment.Hs (N / d ^ 2) - (log N - 2 * log d) with hX
+    have hlogd : 0 ≤ log (d : ℝ) := Real.log_nonneg (by exact_mod_cast hd1)
+    have hμ : |((ArithmeticFunction.moebius d : ℤ) : ℝ)| ≤ 1 := by
+      have := ArithmeticFunction.abs_moebius_le_one (n := d)
+      exact_mod_cast this
+    have hY : |X - 2 * log d| ≤ 4 * log d + 1 := by
+      rw [abs_le]; constructor <;> linarith
+    have hprod : -(4 * log (d : ℝ) + 1) ≤ ((ArithmeticFunction.moebius d : ℤ) : ℝ) * (X - 2 * log d) := by
+      have h1 := neg_abs_le (((ArithmeticFunction.moebius d : ℤ) : ℝ) * (X - 2 * log d))
+      rw [abs_mul] at h1
+      have h2 : |((ArithmeticFunction.moebius d : ℤ) : ℝ)| * |X - 2 * log d| ≤ 1 * (4 * log d + 1) :=
+        mul_le_mul hμ hY (abs_nonneg _) zero_le_one
+      linarith
+    have hH : E538Moment.Hs (N / d ^ 2) = log N + (X - 2 * log d) := by rw [hX]; ring
+    rw [hH]
+    have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 := by positivity
+    have e : ((ArithmeticFunction.moebius d : ℤ) : ℝ) * (1 / (d : ℝ) ^ 2 * (log N + (X - 2 * log d)))
+        = ((ArithmeticFunction.moebius d : ℤ) : ℝ) / (d : ℝ) ^ 2 * log N
+          + (((ArithmeticFunction.moebius d : ℤ) : ℝ) * (X - 2 * log d)) / (d : ℝ) ^ 2 := by
+      field_simp
+    rw [e]
+    have : -(4 * log (d : ℝ) + 1) / (d : ℝ) ^ 2
+        ≤ (((ArithmeticFunction.moebius d : ℤ) : ℝ) * (X - 2 * log d)) / (d : ℝ) ^ 2 :=
+      div_le_div_of_nonneg_right hprod hd2.le
+    have e2 : -(4 * log (d : ℝ) + 1) / (d : ℝ) ^ 2 = -(4 * log (d : ℝ) / (d : ℝ) ^ 2 + 1 / (d : ℝ) ^ 2) := by
+      field_simp
+    linarith
+  have hsum := sum_le_sum hterm
+  rw [sum_sub_distrib, ← sum_mul, sum_add_distrib] at hsum
+  have h1 := sum_log_div_sq N
+  have h2 := sum_inv_sq_two N
+  have h3 : ∑ d ∈ Icc 1 N, 4 * log (d : ℝ) / (d : ℝ) ^ 2 = 4 * ∑ d ∈ Icc 1 N, log (d : ℝ) / (d : ℝ) ^ 2 := by
+    rw [mul_sum]; exact sum_congr rfl (fun d _ => by ring)
+  have hA : A N = ∑ d ∈ Icc 1 N, ((ArithmeticFunction.moebius d : ℤ) : ℝ) / (d : ℝ) ^ 2 := rfl
+  rw [h3] at hsum
+  rw [hA, mul_comm]
+  linarith
+
+/-- `A_N → 6/π²`. -/
+lemma A_tendsto : Tendsto A atTop (𝓝 (6 / π ^ 2)) := by
+  have h := E538Sqfree.hasSum_moebius_two.tendsto_sum_nat
+  have h' := h.comp (tendsto_add_atTop_nat 1)
+  refine h'.congr (fun N => ?_)
+  simp only [Function.comp]
+  unfold A
+  rw [range_eq_Ico, show Ico 0 (N + 1) = insert 0 (Icc 1 N) by
+    ext x; simp only [mem_Ico, mem_insert, mem_Icc]; omega, sum_insert (by simp)]
+  simp
+
+/-- **Squarefree harmonic sum.** For `η > 0`, eventually `(6/π² − η) log N − 26 ≤ S(N)`. -/
+theorem sqfree_harmonic (η : ℝ) (hη : 0 < η) :
+    ∀ᶠ N : ℕ in atTop, (6 / π ^ 2 - η) * log (N : ℝ) - 26 ≤ S N := by
+  filter_upwards [A_tendsto.eventually (le_mem_nhds (by linarith : 6 / π ^ 2 - η < 6 / π ^ 2)),
+    eventually_ge_atTop 1] with N hA hN
+  have hlog : 0 ≤ log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have h := sqfree_harmonic_finite N hN
+  have : (6 / π ^ 2 - η) * log (N : ℝ) ≤ log (N : ℝ) * A N := by
+    rw [mul_comm]; exact mul_le_mul_of_nonneg_left hA hlog
+  linarith
+
+end E538SqHarm
+
+#print axioms E538SqHarm.S_swap
+#print axioms E538SqHarm.err_bound
+#print axioms E538SqHarm.sqfree_harmonic_finite
+#print axioms E538SqHarm.A_tendsto
+#print axioms E538SqHarm.sqfree_harmonic
+
+-- ===== erdos538-lower3.body.lean =====
+/-
+# Erdős 538, fixed `r = 2j`: liminf `≥ (6/π²) j/129 ≈ j/212.2` (body; via `erdos538-combine-lower.py`)
+
+* `good_mass_sq`: `mass{squarefree, 2 ≤ ω ≤ K} ≥ S(N) − (1 + Σ_{p≤N} 1/p) − mass{ω > K}`, `S(N) = Σ_{n≤N sqfree} 1/n`.
+* `fixed_r_liminf_sq`: for `j ≥ 1`, `ε₀ > 0`, eventually `(6/π²) j/129 − ε₀ ≤ maxMass(2j, N) · loglog N / H_N`
+  (`E538SqHarm.sqfree_harmonic`, `E538Lower2.high_mass`, `E538Lower2.lower_from_union`).
+-/
+
+namespace E538Lower3
+
+open Finset Real Filter Topology Erdos538
+
+/-- **Good mass from the squarefree sum.** -/
+theorem good_mass_sq (N K : ℕ) :
+    E538SqHarm.S N - (1 + ∑ p ∈ E538Grow.P N, (1 : ℝ) / p)
+      - ∑ a ∈ (Icc 1 N).filter (fun a => K < a.primeFactors.card), (1 : ℝ) / a
+      ≤ ∑ n ∈ E538Lower2.G N K, (1 : ℝ) / n := by
+  classical
+  set W := ∑ p ∈ E538Grow.P N, (1 : ℝ) / p with hWdef
+  have hcover : ∀ a ∈ Icc 1 N, (if Squarefree a then (1 : ℝ) / a else 0) ≤
+      (if a ∈ E538Lower2.G N K then (1 : ℝ) / a else 0)
+      + (if Squarefree a ∧ a.primeFactors.card ≤ 1 then (1 : ℝ) / a else 0)
+      + (if K < a.primeFactors.card then (1 : ℝ) / a else 0) := by
+    intro a ha
+    have hpos : (0 : ℝ) ≤ 1 / (a : ℝ) := by positivity
+    have t1 : 0 ≤ (if a ∈ E538Lower2.G N K then (1 : ℝ) / a else 0) := ite_nonneg hpos le_rfl
+    have t3 : 0 ≤ (if Squarefree a ∧ a.primeFactors.card ≤ 1 then (1 : ℝ) / a else 0) :=
+      ite_nonneg hpos le_rfl
+    have t4 : 0 ≤ (if K < a.primeFactors.card then (1 : ℝ) / a else 0) := ite_nonneg hpos le_rfl
+    by_cases hsq : Squarefree a
+    · rw [if_pos hsq]
+      by_cases hlow : a.primeFactors.card ≤ 1
+      · rw [if_pos (show Squarefree a ∧ a.primeFactors.card ≤ 1 from ⟨hsq, hlow⟩)]; linarith
+      · by_cases hhigh : a.primeFactors.card ≤ K
+        · have : a ∈ E538Lower2.G N K := mem_filter.mpr ⟨ha, hsq, by omega, hhigh⟩
+          rw [if_pos this]; linarith
+        · rw [if_pos (show K < a.primeFactors.card by omega)]; linarith
+    · rw [if_neg hsq]; linarith
+  have hsum := sum_le_sum hcover
+  have hS : ∑ a ∈ Icc 1 N, (if Squarefree a then (1 : ℝ) / a else 0) = E538SqHarm.S N := by
+    unfold E538SqHarm.S; rw [sum_filter]
+  have hG : ∑ a ∈ Icc 1 N, (if a ∈ E538Lower2.G N K then (1 : ℝ) / a else 0)
+      = ∑ n ∈ E538Lower2.G N K, (1 : ℝ) / n := by
+    rw [← sum_filter]; congr 1; ext a; simp [E538Lower2.G]
+  have hlow : ∑ a ∈ Icc 1 N, (if Squarefree a ∧ a.primeFactors.card ≤ 1 then (1 : ℝ) / a else 0)
+      ≤ 1 + W := by
+    rw [← sum_filter]
+    have hsub : (Icc 1 N).filter (fun a => Squarefree a ∧ a.primeFactors.card ≤ 1) ⊆
+        insert 1 (E538Grow.P N) := by
+      intro a ha
+      obtain ⟨hI, hsq, hc⟩ := mem_filter.mp ha
+      have ha' := mem_Icc.mp hI
+      rw [mem_insert]
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hc with h0 | h1
+      · left
+        have := Nat.primeFactors_eq_empty.mp (card_eq_zero.mp h0)
+        omega
+      · right
+        obtain ⟨p, hp⟩ := card_eq_one.mp h1
+        have hprod := Nat.prod_primeFactors_of_squarefree hsq
+        rw [hp, prod_singleton] at hprod
+        have hpr : p.Prime := Nat.prime_of_mem_primeFactors (by rw [hp]; exact mem_singleton_self p)
+        rw [← hprod]
+        simp only [E538Grow.P, mem_filter, mem_Icc]
+        exact ⟨⟨hpr.one_lt.le, hprod ▸ ha'.2⟩, hpr⟩
+    calc ∑ a ∈ (Icc 1 N).filter (fun a => Squarefree a ∧ a.primeFactors.card ≤ 1), (1 : ℝ) / a
+        ≤ ∑ a ∈ insert 1 (E538Grow.P N), (1 : ℝ) / a :=
+          sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+      _ = (1 : ℝ) / (1 : ℕ) + W := by
+          rw [sum_insert (by simp [E538Grow.P, Nat.not_prime_one]), hWdef]
+      _ = 1 + W := by norm_num
+  have hhigh : ∑ a ∈ Icc 1 N, (if K < a.primeFactors.card then (1 : ℝ) / a else 0)
+      = ∑ a ∈ (Icc 1 N).filter (fun a => K < a.primeFactors.card), (1 : ℝ) / a := by
+    rw [sum_filter]
+  rw [sum_add_distrib, sum_add_distrib, hG, hhigh, hS] at hsum
+  linarith
+
+set_option maxHeartbeats 4000000 in
+/-- **Fixed `r = 2j`: liminf `≥ (6/π²) j/129`.** -/
+theorem fixed_r_liminf_sq (j : ℕ) (hj : 1 ≤ j) (ε₀ : ℝ) (hε₀ : 0 < ε₀) :
+    ∀ᶠ N : ℕ in atTop,
+      6 / π ^ 2 * j / 129 - ε₀ ≤ maxMass (2 * j) N * log (log (N : ℝ)) / E538Moment.Hs N := by
+  have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  set c := 6 / π ^ 2 with hcdef
+  have hc1 : c ≤ 1 := by
+    rw [hcdef, div_le_one (by positivity)]; nlinarith [Real.pi_gt_three]
+  have hc6 : (6 : ℝ) / 10 ≤ c := by
+    rw [hcdef, div_le_div_iff₀ (by norm_num) (by positivity)]
+    nlinarith [Real.pi_lt_d2, Real.pi_gt_three]
+  set dl := min (1 / 8) (25 * ε₀ / j) with hdldef
+  have hdl0 : 0 < dl := lt_min (by norm_num) (by positivity)
+  have hdl1 : dl ≤ 1 / 8 := min_le_left _ _
+  have hdlε : (j : ℝ) * (5 * dl) / 129 ≤ ε₀ := by
+    have : dl ≤ 25 * ε₀ / j := min_le_right _ _
+    rw [le_div_iff₀ (by linarith)] at this
+    nlinarith
+  set ε := dl / 8 with hεdef
+  have hε0 : 0 < ε := by positivity
+  have hε1 : ε ≤ 1 / 2 := by linarith
+  set T := max (max (max (18 * (1 + dl / 2) / dl) (144 * (18 + log (1 / dl)) / dl ^ 2)) (1 / dl))
+    (max (j : ℝ) (exp 1)) with hT
+  have hxe : Tendsto (fun x : ℝ => (x + 37) * exp (-x)) atTop (𝓝 0) := by
+    have a := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
+    have b : Tendsto (fun x : ℝ => 37 * exp (-x)) atTop (𝓝 0) := by
+      have := Real.tendsto_exp_neg_atTop_nhds_zero.const_mul 37
+      simpa using this
+    have c' := a.add b
+    rw [add_zero] at c'
+    refine c'.congr' ?_
+    filter_upwards with x
+    rw [pow_one]; ring
+  have hreal : ∀ᶠ x : ℝ in atTop, T ≤ x ∧ (x + 37) * exp (-x) ≤ dl := by
+    filter_upwards [eventually_ge_atTop T, hxe.eventually (ge_mem_nhds hdl0)] with x h1 h2
+    exact ⟨h1, h2⟩
+  have hL : Tendsto (fun N : ℕ => log (log (N : ℝ))) atTop atTop :=
+    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  filter_upwards [hL.eventually hreal, eventually_ge_atTop 3, E538SqHarm.sqfree_harmonic dl hdl0]
+    with N hQ hN3 hSq
+  obtain ⟨hTL, hexpL⟩ := hQ
+  set Lv := log (log (N : ℝ)) with hLdef
+  have hN1 : (3 : ℝ) ≤ N := by exact_mod_cast hN3
+  have hlogN1 : 1 < log (N : ℝ) := by
+    have he : exp 1 < 3 := by have := Real.exp_one_lt_d9; linarith
+    calc (1 : ℝ) = log (exp 1) := (Real.log_exp 1).symm
+      _ < log N := Real.log_lt_log (Real.exp_pos 1) (by linarith)
+  have hexpLN : exp Lv = log N := Real.exp_log (by linarith)
+  have hT1 : 18 * (1 + dl / 2) / dl ≤ Lv := le_trans (le_trans (le_trans (le_max_left _ _)
+    (le_max_left _ _)) (le_max_left _ _)) hTL
+  have hT2 : 144 * (18 + log (1 / dl)) / dl ^ 2 ≤ Lv := le_trans (le_trans (le_trans (le_max_right _ _)
+    (le_max_left _ _)) (le_max_left _ _)) hTL
+  have hT3 : 1 / dl ≤ Lv := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hTL
+  have hT4 : (j : ℝ) ≤ Lv := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hTL
+  have hT5 : exp 1 ≤ Lv := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hTL
+  have hLpos : 0 < Lv := lt_of_lt_of_le (Real.exp_pos 1) hT5
+  set K := ⌈(1 + dl) * Lv⌉₊ with hKdef
+  have hKge : (1 + dl) * Lv ≤ K := Nat.le_ceil _
+  have hKlt : (K : ℝ) < (1 + dl) * Lv + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hjK : j ≤ K := by
+    have : (j : ℝ) ≤ K := by nlinarith
+    exact_mod_cast this
+  have hK1R : (1 : ℝ) ≤ K := by exact_mod_cast (le_trans hj hjK)
+  have hKpos : (0 : ℝ) < K := by linarith
+  set W := ∑ p ∈ E538Grow.P N, (1 : ℝ) / p with hWdef
+  have hW : W ≤ Lv + 9 := E538Chern.W_le N
+  have hq : (1 + ε) ^ 2 ≤ 1 + dl / 2 := by rw [hεdef]; nlinarith
+  have hWK : W ≤ ((K : ℝ) + 1) / (1 + ε) ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    have a : (Lv + 9) * (1 + dl / 2) ≤ (1 + dl) * Lv := by
+      rw [div_le_iff₀ hdl0] at hT1; nlinarith
+    have b : W * (1 + ε) ^ 2 ≤ (Lv + 9) * (1 + dl / 2) :=
+      mul_le_mul hW hq (by positivity) (by linarith)
+    linarith
+  have hhigh := E538Lower2.high_mass N K ε hε0 hε1 (by omega) hWK
+  have hexp_small : exp 18 * exp (-(4 * ε ^ 2 * ((K : ℝ) + 1) / 9)) ≤ dl := by
+    have h1 : dl ^ 2 * Lv / 144 ≤ 4 * ε ^ 2 * ((K : ℝ) + 1) / 9 := by
+      rw [hεdef]
+      have : Lv ≤ (K : ℝ) + 1 := by nlinarith
+      nlinarith [sq_nonneg dl]
+    have h2 : 18 + log (1 / dl) ≤ dl ^ 2 * Lv / 144 := by
+      rw [div_le_iff₀ (by positivity)] at hT2
+      rw [le_div_iff₀ (by norm_num)]; nlinarith
+    have h3 : exp (-(4 * ε ^ 2 * ((K : ℝ) + 1) / 9)) ≤ exp (-(18 + log (1 / dl))) :=
+      Real.exp_le_exp.mpr (by linarith)
+    have h4 : exp 18 * exp (-(18 + log (1 / dl))) = dl := by
+      rw [← Real.exp_add, show 18 + -(18 + log (1 / dl)) = log dl by
+        rw [one_div, Real.log_inv]; ring, Real.exp_log hdl0]
+    calc exp 18 * exp (-(4 * ε ^ 2 * ((K : ℝ) + 1) / 9)) ≤ exp 18 * exp (-(18 + log (1 / dl))) :=
+          mul_le_mul_of_nonneg_left h3 (by positivity)
+      _ = dl := h4
+  have hH := E538Moment.Hs_lower N
+  have hHu := E538Moment.Hs_upper N
+  have hlogH : log (N : ℝ) ≤ E538Moment.Hs N :=
+    (Real.log_le_log (by linarith) (by linarith)).trans hH
+  have hHpos : 0 < E538Moment.Hs N := lt_of_lt_of_le (by linarith) hlogH
+  have hL37 : Lv + 37 ≤ dl * E538Moment.Hs N := by
+    have : (Lv + 37) * exp (-Lv) ≤ dl := hexpL
+    rw [Real.exp_neg, hexpLN, ← div_eq_mul_inv, div_le_iff₀ (by linarith)] at this
+    nlinarith
+  -- good mass `≥ H (c − 3dl)`
+  have hgood := good_mass_sq N K
+  have hb : ∑ a ∈ (Icc 1 N).filter (fun a => K < a.primeFactors.card), (1 : ℝ) / a
+      ≤ dl * E538Moment.Hs N := by
+    refine hhigh.trans ?_
+    have := mul_le_mul_of_nonneg_left hlogH (by positivity :
+      (0 : ℝ) ≤ exp 18 * exp (-(4 * ε ^ 2 * ((K : ℝ) + 1) / 9)))
+    have h' : exp 18 * exp (-(4 * ε ^ 2 * ((K : ℝ) + 1) / 9)) * E538Moment.Hs N ≤ dl * E538Moment.Hs N :=
+      mul_le_mul_of_nonneg_right hexp_small hHpos.le
+    nlinarith
+  have hcd : 0 ≤ c - dl := by linarith
+  have hSlow : (c - dl) * E538Moment.Hs N - 27 ≤ E538SqHarm.S N := by
+    have h1 : (c - dl) * (E538Moment.Hs N - 1) ≤ (c - dl) * log (N : ℝ) :=
+      mul_le_mul_of_nonneg_left (by linarith) hcd
+    have h2 : c - dl ≤ 1 := by linarith
+    nlinarith
+  have hGm : E538Moment.Hs N * (c - 3 * dl) ≤ ∑ n ∈ E538Lower2.G N K, (1 : ℝ) / n := by
+    linarith
+  -- assemble
+  have hlow := E538Lower2.lower_from_union N K j hj hjK
+  have hdlL : (1 + dl) * Lv + 1 ≤ (1 + 2 * dl) * Lv := by
+    rw [div_le_iff₀ hdl0] at hT3; nlinarith
+  have hratio : (j : ℝ) / (1 + 2 * dl) ≤ (j : ℝ) * Lv / K := by
+    rw [div_le_div_iff₀ (by positivity) hKpos]
+    have : (K : ℝ) ≤ (1 + 2 * dl) * Lv := by linarith
+    nlinarith
+  have hfac : c - 5 * dl ≤ (c - 3 * dl) / (1 + 2 * dl) := by
+    rw [le_div_iff₀ (by positivity)]; nlinarith
+  have hpos3 : 0 ≤ c - 3 * dl := by linarith
+  calc 6 / π ^ 2 * j / 129 - ε₀ ≤ c * j / 129 - (j : ℝ) * (5 * dl) / 129 := by rw [hcdef]; linarith
+    _ = (j : ℝ) / 129 * (c - 5 * dl) := by ring
+    _ ≤ (j : ℝ) / 129 * ((c - 3 * dl) / (1 + 2 * dl)) :=
+        mul_le_mul_of_nonneg_left hfac (by positivity)
+    _ = (j : ℝ) / (1 + 2 * dl) / 129 * (c - 3 * dl) := by ring
+    _ ≤ (j : ℝ) * Lv / K / 129 * (c - 3 * dl) := by
+        apply mul_le_mul_of_nonneg_right _ hpos3
+        exact div_le_div_of_nonneg_right hratio (by norm_num)
+    _ = (j : ℝ) / (129 * K) * (E538Moment.Hs N * (c - 3 * dl)) * Lv / E538Moment.Hs N := by
+        field_simp
+    _ ≤ (j : ℝ) / (129 * K) * (∑ n ∈ E538Lower2.G N K, (1 : ℝ) / n) * Lv / E538Moment.Hs N := by
+        apply div_le_div_of_nonneg_right _ hHpos.le
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hGm (by positivity)) hLpos.le
+    _ ≤ maxMass (2 * j) N * Lv / E538Moment.Hs N :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hlow hLpos.le) hHpos.le
+
+end E538Lower3
+
+#print axioms E538Lower3.good_mass_sq
+#print axioms E538Lower3.fixed_r_liminf_sq
