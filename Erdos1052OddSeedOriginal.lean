@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1
-import Erdos1052OddSeedObstructions
+import Erdos1052ThreeAdicLayers
 
 /-! Translate the checked odd-exponent obstructions back to the original
 unitary-perfect condition. -/
@@ -84,5 +84,28 @@ theorem checked_divisors {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   · exact excludes_443 ok odd_two
   · exact excludes_449 ok odd_two
 
+theorem odd_order_layer_budget {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (single : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3)
+    (c3 : n.factorization 3=5) (odd_two : Odd (padicValNat 2 n)) :
+    let a := padicValNat 2 n
+    (∑ r∈a.primeFactors.filter (fun p=>p%3=2), a.factorization r)+a.factorization 3≤4 :=
+  OMA.Erdos1052ThreeAdicLayers.layer_budget (balance perfect single c3 odd_two) odd_two
+
+theorem odd_order_layer_budget_sharp {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (single : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3)
+    (c3 : n.factorization 3=5) (odd_two : Odd (padicValNat 2 n)) :
+    let a := padicValNat 2 n
+    (∑ r∈a.primeFactors.filter (fun p=>p%3=2), a.factorization r)+a.factorization 3+
+      (if 9∣a then 1 else 0)≤4 := by
+  dsimp only
+  by_cases yes : 9∣padicValNat 2 n
+  · rw [if_pos yes]
+    have sharp := OMA.Erdos1052ThreeAdicLayers.layer_budget_at_nine
+      (balance perfect single c3 odd_two) odd_two yes
+    omega
+  · simpa only [if_neg yes,add_zero] using odd_order_layer_budget perfect single c3 odd_two
+
 #print axioms checked_divisors
+#print axioms odd_order_layer_budget
+#print axioms odd_order_layer_budget_sharp
 end OMA.Erdos1052OddSeedOriginal

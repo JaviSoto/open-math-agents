@@ -46,20 +46,26 @@ private theorem in_support {a r : ℕ} {P : Finset ℕ} (ok : Balance a P) (hr :
   obtain ⟨p,hp,rp⟩ := ((Nat.prime_iff.mp hr).dvd_finsetProd_iff id).mp base
   rwa [(prime_dvd_prime_iff_eq hr (ok.prime p hp).1).mp rp]
 
-theorem seed {a d r : ℕ} {P : Finset ℕ} (ok : Balance a P) (od : Odd a) (da : d∣a)
-    (hr : r.Prime) (large : 5≤r) (cert : residue r 2 d=r-1) : r∈P := by
-  rw [correct] at cert
-  have initial : r∣2^d+1 := by
-    apply dvd_of_mod_eq_zero
-    rw [Nat.add_mod,cert]
-    have id : r-1+1%r=r := by simp [Nat.mod_eq_of_lt hr.one_lt];omega
-    rw [id,Nat.mod_self]
+theorem seed_lift {a d r : ℕ} (od : Odd a) (da : d∣a) (initial : r∣2^d+1) : r∣2^a+1 := by
   obtain ⟨k,hk⟩ := da
   have odd_k : Odd k := (Nat.odd_mul.mp (hk ▸ od)).2
   have lift : 2^d+1∣2^a+1 := by
     rw [hk,pow_mul]
     simpa only [one_pow] using odd_k.nat_add_dvd_pow_add_pow (2^d) 1
-  exact in_support ok hr large (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (initial.trans lift) _) _)
+  exact initial.trans lift
+
+theorem seed_of_dvd {a d r : ℕ} {P : Finset ℕ} (ok : Balance a P) (od : Odd a) (da : d∣a)
+    (hr : r.Prime) (large : 5≤r) (initial : r∣2^d+1) : r∈P :=
+  in_support ok hr large (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (seed_lift od da initial) _) _)
+
+theorem seed {a d r : ℕ} {P : Finset ℕ} (ok : Balance a P) (od : Odd a) (da : d∣a)
+    (hr : r.Prime) (large : 5≤r) (cert : residue r 2 d=r-1) : r∈P := by
+  apply seed_of_dvd ok od da hr large
+  rw [correct] at cert
+  apply dvd_of_mod_eq_zero
+  rw [Nat.add_mod,cert]
+  have id : r-1+1%r=r := by simp [Nat.mod_eq_of_lt hr.one_lt];omega
+  rw [id,Nat.mod_self]
 
 theorem child {a p r : ℕ} {P : Finset ℕ} (ok : Balance a P) (hp : p∈P)
     (hr : r.Prime) (large : 5≤r) (dvd : r∣p+1) : r∈P :=
@@ -76,9 +82,8 @@ theorem duplicate {a p q r : ℕ} {P : Finset ℕ} (ok : Balance a P) (hp : p∈
     (ne : p≠q) (hr : r.Prime) (large : 5≤r) (left : r∣p+1) (right : r∣q+1) : False :=
   no_square ok hr large (dvd_mul_of_dvd_right (by simpa [pow_two] using two_factors hp hq ne left right) _)
 
-private theorem no_six_threes {a : ℕ} {P : Finset ℕ} (ok : Balance a P)
-    (dvd : 3^6∣∏ p∈P,(p+1)) : False := by
-  have total := dvd_mul_of_dvd_right dvd ((2^a+1)*244)
+theorem six_threes_impossible {a : ℕ} {P : Finset ℕ} (ok : Balance a P)
+    (total : 3^6∣(2^a+1)*244*(∏ p∈P,(p+1))) : False := by
   rw [ok.equation] at total
   have simpProd : 2^(a+1)*243*(∏ p∈P,p)=3^5*(2^(a+1)*(∏ p∈P,p)) := by
     rw [show 243=3^5 by decide]
@@ -144,7 +149,8 @@ theorem excludes_449 {a : ℕ} {P : Finset ℕ} (ok : Balance a P) (od : Odd a) 
   have h := seed ok od div (by norm_num : Nat.Prime 194867) (by decide) (by decide +kernel)
   have q := seed ok od div (by norm_num : Nat.Prime 4332851) (by decide) (by decide +kernel)
   have z := two_factors h q (by decide) (by decide : 3^2∣194867+1) (by decide : 3^4∣4332851+1)
-  exact no_six_threes ok (by simpa only [←pow_add] using z)
+  have dv : (3:ℕ)^6∣∏ p∈P,(p+1) := by simpa only [←pow_add] using z
+  exact six_threes_impossible ok (dvd_mul_of_dvd_right dv _)
 
 #print axioms excludes_263
 #print axioms excludes_283
