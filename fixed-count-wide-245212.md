@@ -31,3 +31,17 @@ assert result["status"] == "proved"
 print([row["projection"] for row in result["rows"] if "projection" in row])
 PY
 ```
+
+## Parallel fixed-product checks
+
+The checkpoint driver can also distribute the independent analytic
+products with `--fixed-workers`. The parent still writes SQLite and
+prints the same ordered receipts; any unproved analytic result still
+uses the native verifier. The separate `--workers` option controls
+the native middle-prime replay.
+
+For least prime 61, products 3,661 through 6,000 produced the same
+2,340 ordered receipts in both settings. The serial run took 5.72
+seconds and the eight-process run took 0.86 seconds. A separate full
+small replay produced the same seven receipts, including native
+fallbacks and the prime interval, through both paths.

@@ -8,10 +8,13 @@ Reuse the same receipt database after interruption. Each receipt is keyed by
 the executable, exact command and generated input. The driver independently
 checks all fixed products below the floor and requires the prime subranges
 to cover the full interval reported by the native verifier.
+Use --fixed-workers to parallelize the independent analytic product checks.
 """
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing
+from functools import partial
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
@@ -113,8 +116,7 @@ def covered_prefix(db, binary_hash, order, least, exponent, old_floor, workers, 
     return next_prime, checked
 
 
-def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers):
-    prefix = f"order={order} least={least} a={exponent}"
+def fixed_proof(order, least, exponent, count):
     _, _, upper = geometry(order, least, exponent, count)
     if upper >= 2**20:
         # The exact rational interval often leaves a handful of integers
@@ -124,22 +126,50 @@ def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, worker
         width = None if upper >= 2**32-1 else DEFAULT_WIDTH
         checked = certify_projected(order, least, exponent, count, max_width=width)
         if checked["status"] == "proved":
-            print(f"Analytic {prefix} count={count} middle_through={upper} "
-                  f"orientations={len(checked['rows'])} equalities=0", flush=True)
-            return False
+            return (f"Analytic order={order} least={least} a={exponent} count={count} "
+                    f"middle_through={upper} orientations={len(checked['rows'])} equalities=0")
+    return None
+
+
+def fixed_native(db, binary, binary_hash, order, least, exponent, count, workers):
+    prefix = f"order={order} least={least} a={exponent}"
     args = ["--fixed-count", order, least, exponent, count, workers]
     return obtain(db, binary, binary_hash, args, b"", f"{prefix} count={count} ")
 
 
-def replay(db, binary, order, least, exponent, floor, workers, chunk, reuse_floor=None):
+def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers):
+    report = fixed_proof(order, least, exponent, count)
+    if report is not None:
+        print(report, flush=True)
+        return False
+    return fixed_native(db, binary, binary_hash, order, least, exponent, count, workers)
+
+
+def fixed_receipts(db, binary, binary_hash, order, least, exponent, counts, workers, fixed_workers):
+    if fixed_workers == 1 or not counts:
+        return sum(fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers)
+                   for count in counts)
+    check = partial(fixed_proof, order, least, exponent)
+    reused = 0
+    with ProcessPoolExecutor(max_workers=fixed_workers) as pool:
+        # Only the parent writes SQLite and receipts. Match the serial order
+        # even when a different worker completes an inexpensive product first.
+        for count, report in zip(counts, pool.map(check, counts, chunksize=32)):
+            if report is not None:
+                print(report, flush=True)
+            else:
+                reused += fixed_native(db, binary, binary_hash, order, least, exponent, count, workers)
+    return reused
+
+
+def replay(db, binary, order, least, exponent, floor, workers, chunk, reuse_floor=None, fixed_workers=1):
     first_product, low, high = geometry(order, least, exponent, floor)
     with binary.open("rb") as executable:
         binary_hash = file_digest(executable, "sha256").hexdigest()
     prefix = f"order={order} least={least} a={exponent}"
-    checked = reused = 0
-    for count in range(first_product, floor):
-        reused += fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers)
-        checked += 1
+    counts = range(first_product, floor)
+    checked = len(counts)
+    reused = fixed_receipts(db, binary, binary_hash, order, least, exponent, counts, workers, fixed_workers)
     if low > high:
         # An empty prime interval has no legal partial request. Let the full
         # command verify it, including its usual fixed-count validation.
@@ -170,6 +200,8 @@ def main():
     cli.add_argument("exponent", type=int)
     cli.add_argument("--count-floor", type=int, default=0)
     cli.add_argument("--workers", type=int, default=1)
+    cli.add_argument("--fixed-workers", type=int, default=1,
+                     help="processes for independent analytic fixed-count checks")
     cli.add_argument("--max-chunk", type=int, default=1_000_000)
     cli.add_argument("--reuse-floor", type=int,
                      help="reuse a contiguous prefix checked at this lower count floor with the same binary and chunk size")
@@ -177,14 +209,14 @@ def main():
     if (not args.binary.is_file() or not args.state.parent.is_dir()
         or not 1 <= args.order < 2**32-1 or not 1 <= args.exponent < 2**32-1
         or not 17 <= args.least < 2**32-1 or not 0 <= args.count_floor < 2**32-1
-        or not 1 <= args.workers <= 30 or args.max_chunk < 1):
+        or not 1 <= args.workers <= 30 or not 1 <= args.fixed_workers <= 30 or args.max_chunk < 1):
         cli.error("Expected a verifier, a state path in an existing directory, valid unsigned bounds and 1–30 workers")
     if args.reuse_floor is not None and not 0 <= args.reuse_floor < args.count_floor:
         cli.error("The reused count floor must be lower than the current count floor")
     with closing(sqlite3.connect(args.state, timeout=60)) as db:
         db.execute("CREATE TABLE IF NOT EXISTS replay_receipts (digest TEXT PRIMARY KEY, output TEXT NOT NULL)")
         replay(db, args.binary.resolve(), args.order, args.least, args.exponent,
-               args.count_floor, args.workers, args.max_chunk, args.reuse_floor)
+               args.count_floor, args.workers, args.max_chunk, args.reuse_floor, args.fixed_workers)
 
 
 if __name__ == "__main__":
