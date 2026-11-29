@@ -13,12 +13,17 @@
 // seven-far --order-thirteen-near EXPONENT [WORKERS], reading bounds including corners
 // seven-far --least-thirteen-high ORDER FIRST_EXPONENT LAST_EXPONENT [WORKERS]
 // seven-far --least-thirteen-near ORDER EXPONENT [WORKERS], reading bounds including corners
+// seven-far --dyadic-high ORDER LEAST FIRST_EXPONENT LAST_EXPONENT [WORKERS]
+// seven-far --dyadic-near ORDER LEAST EXPONENT COUNT_FLOOR [WORKERS], reading bounds including corners
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <bitset>
 #include <cstdint>
 #include <iostream>
 #include <limits>
 #include <mutex>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -69,6 +74,86 @@ bool exact_balance(const Integer& weighted, const Integer& divisor_sum, const In
     const Moments last_power = power_moments(last, exponent);
     return weighted * last_power.weighted + divisor_sum * last_power.divisor_sum ==
            full_mass * last_power.divisor_mass;
+}
+
+struct ResidueMoments {
+    unsigned base;
+    unsigned weighted;
+    unsigned divisor_sum;
+    unsigned divisor_mass;
+};
+
+std::vector<ResidueMoments> unit_moments(unsigned exponent, unsigned modulus) {
+    std::vector<ResidueMoments> rows;
+    for (unsigned base = 1; base < modulus; ++base) {
+        if (std::gcd(base, modulus) != 1) continue;
+        unsigned power = 1;
+        unsigned weight = 1;
+        unsigned sigma = 1;
+        for (unsigned j = 1; j <= exponent; ++j) {
+            power = power * base % modulus;
+            weight = (weight + ((j + 1) % modulus) * power) % modulus;
+            sigma = (sigma + power) % modulus;
+        }
+        rows.push_back({base, weight, sigma, ((exponent + 1) % modulus) * power % modulus});
+    }
+    return rows;
+}
+
+struct ResidueFilter {
+    unsigned modulus;
+    std::bitset<81> allowed;
+};
+
+constexpr unsigned digit_modulus = 16;
+constexpr unsigned digit_period = 32;
+
+const auto& terminal_residues() {
+    static const auto table = [] {
+        std::array<std::array<ResidueMoments, digit_period>, digit_modulus / 2> result{};
+        for (unsigned base = 1; base < digit_modulus; base += 2) {
+            unsigned power = 1, weight = 1, sigma = 1;
+            for (unsigned e = 0; e < digit_period; ++e) {
+                result[base / 2][e] = {base, weight, sigma, ((e + 1) * power) % digit_modulus};
+                power = (power * base) % digit_modulus;
+                weight = (weight + (e + 2) * power) % digit_modulus;
+                sigma = (sigma + power) % digit_modulus;
+            }
+            // The recurrence sees the same state and index modulo 16 again.
+            if (power != 1 || weight != 1 || sigma != 1 || digit_period % digit_modulus != 0)
+                throw std::logic_error("The terminal residue period did not close");
+        }
+        return result;
+    }();
+    return table;
+}
+
+bool residue_filters(const Moments& prefix, unsigned b, unsigned c,
+                     std::vector<ResidueFilter>& forward, std::vector<ResidueFilter>& reverse) {
+    // Prime divisors of every modulus are at most seven. The caller uses this
+    // only when both moving primes exceed seven, so both residues are units.
+    constexpr unsigned moduli[] = {2,3,4,5,7,8,9,16,25,27,32,49,64,81};
+    for (const unsigned modulus : moduli) {
+        const auto A = mpz_fdiv_ui(prefix.weighted.get_mpz_t(), modulus);
+        const auto S = mpz_fdiv_ui(prefix.divisor_sum.get_mpz_t(), modulus);
+        const auto H = 2 * mpz_fdiv_ui(prefix.divisor_mass.get_mpz_t(), modulus);
+        const auto left = unit_moments(b, modulus);
+        const auto right = unit_moments(c, modulus);
+        ResidueFilter left_filter{modulus, {}}, right_filter{modulus, {}};
+        for (const auto& p : left) {
+            for (const auto& q : right) {
+                if ((A*p.weighted*q.weighted + S*p.divisor_sum*q.divisor_sum) % modulus ==
+                    H*p.divisor_mass*q.divisor_mass % modulus) {
+                    left_filter.allowed.set(p.base);
+                    right_filter.allowed.set(q.base);
+                }
+            }
+        }
+        if (left_filter.allowed.none()) return false;
+        if (left_filter.allowed.count() < left.size()) forward.push_back(left_filter);
+        if (right_filter.allowed.count() < right.size()) reverse.push_back(right_filter);
+    }
+    return true;
 }
 
 void check_exact_digit(const Moments& prefix, unsigned middle, unsigned b, unsigned c,
@@ -147,18 +232,41 @@ struct LeadingDigit {
     Wide weight = 0;
     Wide sigma = 0;
     Wide gap = 0;
+    bool interval = false;
 
     unsigned candidate(unsigned exponent) const {
-        if (gap == 0 || exponent >= 4096 || gap * (exponent + 1) <= sigma) return 0;
+        const Wide length = Wide(exponent) + 1;
+        if (gap == 0 || (!interval && exponent >= 4096) || gap * length <= sigma) return 0;
         const auto top = weight * exponent + sigma;
-        const auto bottom = gap * (exponent + 1) - sigma;
+        const auto bottom = gap * length - sigma;
         const auto floor = top / bottom;
         // An integer on the leading boundary requires exact tail arithmetic.
-        if (floor >= std::numeric_limits<unsigned>::max() || top - floor * bottom == 0)
+        if (floor >= std::numeric_limits<unsigned>::max()) return 0;
+        if (interval) {
+            // Each scaled coefficient was rounded down by less than one.
+            // Compare the outer rational endpoints, not the approximate digit.
+            if (bottom <= 1 || floor * (bottom + length) >= top ||
+                (floor + 1) * (bottom - 1) <= top + length)
+                return 0;
+        } else if (top - floor * bottom == 0) {
             return 0;
+        }
         return static_cast<unsigned>(floor + 1);
     }
 };
+
+LeadingDigit interval_digit(const Integer& weight, const Integer& sigma, const Integer& gap) {
+    static_assert(std::numeric_limits<unsigned long>::digits >= 60);
+    const auto bits = std::max({mpz_sizeinbase(weight.get_mpz_t(), 2),
+        mpz_sizeinbase(sigma.get_mpz_t(), 2), mpz_sizeinbase(gap.get_mpz_t(), 2)});
+    const auto shift = bits > 60 ? bits - 60 : 0;
+    Integer leading;
+    const auto extract = [&](const Integer& n) {
+        mpz_tdiv_q_2exp(leading.get_mpz_t(), n.get_mpz_t(), shift);
+        return leading.get_ui();
+    };
+    return {extract(weight), extract(sigma), extract(gap), true};
+}
 
 LeadingDigit twice_scaled_digit(unsigned anchor_exp, unsigned p, unsigned b, const Integer& power) {
     if (anchor_exp < 64 || anchor_exp >= 1340 || p >= 65536 || b >= 4096 ||
@@ -207,7 +315,8 @@ Integer ceiling_digit(const Integer& weight, const Integer& sigma, const Integer
 }
 
 void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned min_c,
-                    unsigned max_c, const ScaledMoments& scaled, const LeadingDigit& compact, HighResult& result,
+                    unsigned max_c, unsigned discrete_corner, const ScaledMoments& scaled,
+                    const LeadingDigit& compact, HighResult& result,
                     std::mutex& output) {
     const Integer& weight = prefix.weighted;
     const Integer& sigma = prefix.divisor_sum;
@@ -216,9 +325,21 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
     if (gap <= 0) return;
     const Integer sum = weight + sigma;
     const Integer base_floor = std::max(Integer(middle + 1), Integer(weight / (2 * gap)));
-    const unsigned last_exp = std::min(max_c, exponent_upper(base_floor, sum));
+    unsigned last_exp = std::min(max_c, exponent_upper(base_floor, sum));
     const Integer first_exp = std::max(Integer(min_c), Integer(sigma / gap));
     if (first_exp > last_exp) return;
+    const auto digit = compact.gap != 0 ? compact : interval_digit(weight, sigma, gap);
+    const auto& residues = terminal_residues();
+    const auto residue_a = weight.get_ui() % digit_modulus;
+    const auto residue_s = sigma.get_ui() % digit_modulus;
+    const auto residue_h = mass.get_ui() % digit_modulus;
+    const auto residue_possible = [&](const Integer& q, unsigned c) {
+        const auto base = q.get_ui() % digit_modulus;
+        if (base % 2 == 0) return false;
+        const auto& r = residues[base / 2][c % digit_period];
+        return (residue_a * r.weighted + residue_s * r.divisor_sum) % digit_modulus ==
+            (residue_h * r.divisor_mass) % digit_modulus;
+    };
 
     // Direct division won on the near-pole sample (powers up to 12,000
     // bits). Strip the large power only when the operands are bigger.
@@ -250,7 +371,7 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
         }
     };
     const auto candidate = [&](unsigned c) -> Integer {
-        if (const auto fast = compact.candidate(c)) {
+        if (const auto fast = digit.candidate(c)) {
 #ifdef LTS_VERIFY_COMPRESSED_DIGITS
             if (ceiling_digit(weight, sigma, gap, scaled, false, c) != fast)
                 throw std::logic_error("Compressed digit disagrees with exact division");
@@ -259,6 +380,21 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
         }
         return ceiling_digit(weight, sigma, gap, scaled, use_lead, c);
     };
+    if (discrete_corner && b >= discrete_corner && last_exp >= discrete_corner) {
+        // The leading denominator vanishes at at most one length. That row
+        // does not satisfy the finite last-prime bound and must be kept.
+        if (scaled.gap_lead > 0 &&
+            mpz_divisible_p(scaled.sigma_lead.get_mpz_t(), scaled.gap_lead.get_mpz_t())) {
+            const Integer exponent = scaled.sigma_lead / scaled.gap_lead - 1;
+            if (exponent >= first_exp && exponent >= discrete_corner && exponent <= last_exp) {
+                const auto c = static_cast<unsigned>(exponent.get_ui());
+                const Integer q = candidate(c);
+                ++result.exponent_tests;
+                if (q >= base_floor && residue_possible(q, c) && divides(q)) terminal(q, c);
+            }
+        }
+        last_exp = discrete_corner - 1;
+    }
     for (std::uint64_t block = 1; block <= last_exp; block *= 2) {
         const auto lo = static_cast<unsigned>(std::max(block, std::uint64_t(first_exp.get_ui())));
         const auto hi = static_cast<unsigned>(std::min(2 * block - 1, std::uint64_t(last_exp)));
@@ -287,7 +423,7 @@ void check_terminal(const Moments& prefix, unsigned middle, unsigned b, unsigned
             for (unsigned c = lo; c <= hi; ++c) {
                 ++result.exponent_tests;
                 const Integer q = candidate(c);
-                if (q >= base_floor && divides(q)) terminal(q, c);
+                if (q >= base_floor && residue_possible(q, c) && divides(q)) terminal(q, c);
             }
         }
     }
@@ -308,6 +444,7 @@ struct Window {
     std::uint64_t max_count;
     unsigned corner_b = std::numeric_limits<unsigned>::max();
     unsigned corner_c = std::numeric_limits<unsigned>::max();
+    unsigned discrete_corner = 0;
 };
 
 unsigned power_log(unsigned prime, const Integer& value) {
@@ -324,10 +461,31 @@ unsigned power_log(unsigned prime, const Integer& value) {
     return low;
 }
 
-// Numeric inputs to DyadicThirteenHighSqueeze245212.degrees. If the
+void set_discrete_corner(const Moments& prefix, unsigned order, unsigned exponent, Window& window) {
+    const unsigned p = window.prime;
+    if (p <= std::max(order, exponent) || window.max_b < 32 || window.max_b >= p) return;
+    const Integer& A = prefix.weighted;
+    const Integer& S = prefix.divisor_sum;
+    if (window.max_c == std::numeric_limits<unsigned>::max()) {
+        const auto next = std::uint64_t(window.max_b) + power_log(p, 2 * (A*(window.max_b+1)+S)) + 2;
+        if (next >= p) return;
+        window.max_c = static_cast<unsigned>(next);
+    }
+    if (window.max_c < 32 || window.max_c >= p) return;
+    const Integer B = window.max_b;
+    const Integer C = window.max_c;
+    const Integer P = p;
+    // RankThreeDiscreteDefect245212.corner with two finite length bounds.
+    const Integer Q = 2*(P*P*C*A*(B+1)+(P+1)*(S*P+C*A))+2;
+    const Integer R = 4*(A+S+1)*(B+C+2)*(Q+1)*(Q+1)*(Q+1);
+    window.discrete_corner = 1+std::max(power_log(p, 2*(S*P+(C+1)*A)), power_log(p, R));
+}
+
+// Numeric inputs to DyadicPrimeHighSqueeze245212.degrees. If the
 // full integral residue check fails, retain the original high-side bounds.
-Window squeeze_high(const Moments& prefix, const Integer& anchor, Window window) {
-    if (anchor < 288 || window.max_b < 16) return window;
+Window squeeze_high(const Moments& prefix, const Integer& anchor, const Integer& scale,
+                    const Integer& origin, Window window) {
+    if (anchor < 2 * scale || window.max_b < 16) return window;
     const unsigned prime = window.prime;
     const Integer p(prime);
     const Integer& A = prefix.weighted;
@@ -342,8 +500,8 @@ Window squeeze_high(const Moments& prefix, const Integer& anchor, Window window)
     const unsigned K = power_log(prime, 2 * (S * p + (C + 1) * A)) + 1;
     if (K > window.max_b) return window;
     const Integer Q = (2 * (p * p * C * A * (B + 1) + (p + 1) * (S * p + C * A)) + 2)
-        / (anchor / 288) + 1;
-    if (196610 * p * p * Q * Q * (B + 1) * (C + 1) >= anchor) return window;
+        / (anchor / (2 * scale)) + 1;
+    if (2 * origin * p * p * Q * Q * (B + 1) * (C + 1) >= anchor) return window;
     const Integer envelope = S + A * (B + C + 2);
     const unsigned E = std::max(1u, power_log(prime, envelope)) - 1;
     const auto bound = std::max(next(K), std::uint64_t(power_log(
@@ -392,7 +550,7 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
                     check_terminal({prefix.weighted * weighted, prefix.divisor_sum * divisor_sum,
                                     prefix.divisor_mass * (b + 1) * power}, p, b,
                                    static_cast<unsigned>(min_length - 1), static_cast<unsigned>(max_c),
-                                   scaled, compact, result, output);
+                                   window.discrete_corner, scaled, compact, result, output);
                 }
             }
         });
@@ -410,7 +568,7 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
 }
 
 int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, unsigned least,
-               bool squeeze = false, bool corner = false) {
+               bool squeeze = false, bool corner = false, unsigned count_floor = 0) {
     const Moments prefix = fixed_prefix(order, least, exponent);
     const Integer mass = 2 * prefix.divisor_mass;
     const Integer gap = mass - prefix.weighted;
@@ -419,13 +577,9 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
                                 Integer(prefix.weighted / (2 * gap) + 1));
     Integer hi = (mass - 1) / gap;
     if (near && least == 7) hi = 3 * mass / gap;
-    if (near && least == 13) {
-        Integer count = std::max(Integer(4), Integer(prefix.divisor_sum / gap + 1));
-        if (order == 13 && exponent == 13) {
-            if (count != 180) throw std::logic_error("Unexpected order-thirteen minimum length product");
-            // main checks 180 exhaustively before this row, and 181 is prime.
-            count = 182;
-        }
+    if (near && least >= 13) {
+        const Integer count = std::max(Integer(std::max(4u, count_floor)),
+                                       Integer(prefix.divisor_sum / gap + 1));
         hi = 2 * mass * count / (gap * count - prefix.divisor_sum);
     }
     if (!lo.fits_uint_p() || !hi.fits_uint_p())
@@ -436,8 +590,16 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
         throw std::invalid_argument("The middle-prime Euler pole must be handled separately");
     const auto primes = primes_between(lo.get_ui(), hi.get_ui());
     std::vector<Window> windows;
-    Integer anchor;
-    if (squeeze) mpz_ui_pow_ui(anchor.get_mpz_t(), 13, exponent);
+    Integer anchor, scale, origin;
+    if (squeeze) {
+        const Integer base_minus_one = least - 1;
+        scale = base_minus_one * base_minus_one;
+        const Integer dyadic = Integer(2) << order;
+        origin = 1 + order * dyadic;
+        const Integer drift = (dyadic - 1) * base_minus_one;
+        squeeze = drift < 2 * origin && 4 * (4 * scale + 1) + 4 * drift <= 9 * origin;
+        if (squeeze) mpz_ui_pow_ui(anchor.get_mpz_t(), least, exponent);
+    }
     for (const unsigned p : primes) {
         if (near) {
             Window row{};
@@ -454,11 +616,13 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
             const auto b = limit.get_ui();
             const Window row{p, b > 0 ? static_cast<unsigned>(b - 1) : 0u,
                 std::numeric_limits<unsigned>::max(), 4, std::numeric_limits<std::uint64_t>::max()};
-            windows.push_back(squeeze ? squeeze_high(prefix, anchor, row) : row);
+            windows.push_back(squeeze ? squeeze_high(prefix, anchor, scale, origin, row) : row);
         }
     }
     if (near && std::cin >> std::ws && !std::cin.eof())
         throw std::invalid_argument("Unexpected extra verified prime bounds");
+    if (least >= 17)
+        for (auto& window : windows) set_discrete_corner(prefix, order, exponent, window);
     const HighResult total = scan_windows(prefix, windows, workers, order == 12 && least == 13 ? exponent : 0);
     std::cout << "a=" << exponent << (near ? " near=" : " high=") << lo << ".." << hi
               << " primes=" << primes.size() << " first_exponents=" << total.first_exponents
@@ -480,14 +644,36 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
     }
     const Integer upper = 2 * mass * count / divisor_gap;
     if (!upper.fits_uint_p()) throw std::overflow_error("Middle prime cutoff out of range");
-    const auto primes = primes_between(least + 1, upper.get_ui());
-    std::vector<std::pair<unsigned, unsigned>> lengths;
+    struct Lengths {
+        unsigned middle;
+        unsigned last;
+        unsigned first_prime;
+        std::vector<ResidueFilter> filters;
+    };
+    std::vector<Lengths> lengths;
+    unsigned vetoed = 0;
+    const auto add_lengths = [&](unsigned left, unsigned right, std::vector<ResidueFilter> filters) {
+        // CofactorWindow245212.weighted: p E > (left-1)(A*count+S)/left.
+        const Integer minimum = (left - 1) * (prefix.weighted * count + prefix.divisor_sum) /
+            (left * divisor_gap) + 1;
+        if (minimum <= upper)
+            lengths.push_back({left, right, static_cast<unsigned>(minimum.get_ui()), std::move(filters)});
+    };
     for (unsigned left = 2; left <= count / left; ++left) {
         if (count % left != 0) continue;
         const unsigned right = count / left;
-        lengths.emplace_back(left, right);
-        if (left != right) lengths.emplace_back(right, left);
+        std::vector<ResidueFilter> forward, reverse;
+        if (least >= 7 && !residue_filters(prefix, left - 1, right - 1, forward, reverse)) {
+            vetoed += left == right ? 1 : 2;
+            continue;
+        }
+        add_lengths(left, right, std::move(forward));
+        if (left != right) add_lengths(right, left, std::move(reverse));
     }
+    const auto earliest = std::min_element(lengths.begin(), lengths.end(),
+        [](const Lengths& a, const Lengths& b) { return a.first_prime < b.first_prime; });
+    const auto primes = lengths.empty() ? std::vector<unsigned>{} :
+        primes_between(std::max(least + 1, earliest->first_prime), upper.get_ui());
     std::atomic<std::size_t> next{0};
     std::mutex output;
     std::vector<Result> results(workers);
@@ -498,7 +684,10 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
             for (std::size_t i = next.fetch_add(block); i < primes.size(); i = next.fetch_add(block)) {
                 for (std::size_t j = i; j < std::min(i + block, primes.size()); ++j) {
                     const unsigned middle = primes[j];
-                    for (const auto& [left, right] : lengths) {
+                    for (const auto& [left, right, first_prime, filters] : lengths) {
+                        if (middle < first_prime || std::any_of(filters.begin(), filters.end(),
+                            [&](const ResidueFilter& rule) { return !rule.allowed.test(middle % rule.modulus); }))
+                            continue;
                         const Moments middle_power = power_moments(middle, left - 1);
                         const Moments cofactor{prefix.weighted * middle_power.weighted,
                                               prefix.divisor_sum * middle_power.divisor_sum,
@@ -522,6 +711,7 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
     }
     std::cout << "order=" << order << " least=" << least << " a=" << exponent << " count=" << count
               << " middle_through=" << upper << " primes=" << primes.size() << " lengths=" << lengths.size()
+              << " modular_veto=" << vetoed
               << " exponent_tests=" << total.exponent_pairs << " divisor_candidates=" << total.divisor_candidates
               << " equalities=" << total.hits << '\n';
     return total.hits ? 1 : 0;
@@ -545,6 +735,42 @@ int main(int argc, char** argv) {
                 throw std::invalid_argument("Require positive order/exponent, odd prime, count ≥4 and 1–30 workers");
             return run_fixed_count(order, least, exponent, count, workers);
         }
+        if (mode == "--dyadic-high" || mode == "--dyadic-near") {
+            if (argc < 6 || argc > 7)
+                throw std::invalid_argument("Expected order, least odd prime, exponent and endpoint or count floor");
+            const bool near = mode == "--dyadic-near";
+            const auto order = std::stoul(argv[2]);
+            const auto least = std::stoul(argv[3]);
+            const auto first = std::stoul(argv[4]);
+            const auto bound = std::stoul(argv[5]);
+            const auto workers = argc == 7 ? std::stoul(argv[6]) : 1;
+            const auto limit = std::numeric_limits<unsigned>::max();
+            if (order < 1 || order >= limit || least < 13 || least >= limit ||
+                first < 1 || first >= limit || bound >= limit || (!near && bound < first) ||
+                workers < 1 || workers > 30)
+                throw std::invalid_argument("Invalid dyadic order, least prime, exponent range, or worker count");
+            if (primes_between(least, least).empty())
+                throw std::invalid_argument("The least odd base must be prime");
+            if (near) {
+                const auto prefix = fixed_prefix(order, least, first);
+                const Integer gap = 2 * prefix.divisor_mass - prefix.weighted;
+                if (gap <= 0) throw std::invalid_argument("The solver needs a positive prefix gap");
+                const Integer minimum = std::max(Integer(4), Integer(prefix.divisor_sum / gap + 1));
+                // Verify every length product skipped by the outer window.
+                if (minimum < bound) {
+                    for (auto count = minimum.get_ui(); count < bound; ++count) {
+                        if (const int status = run_fixed_count(order, least, first, count, workers))
+                            return status;
+                    }
+                }
+                return run_window(first, workers, true, order, least, false, true, bound);
+            }
+            for (auto exponent = first; exponent <= bound; ++exponent) {
+                if (const int status = run_window(exponent, workers, false, order, least, true))
+                    return status;
+            }
+            return 0;
+        }
         const bool later = mode == "--least-thirteen-high" || mode == "--least-thirteen-near";
         if (mode == "--thirteen-high" || mode == "--thirteen-high-squeezed" ||
             mode == "--thirteen-near" || mode == "--thirteen-near-corner" ||
@@ -567,12 +793,13 @@ int main(int argc, char** argv) {
             const unsigned end = order == 12 ? 1339 : 13;
             if (first < 1 || last < first || last > end || workers < 1 || workers > 30)
                 throw std::invalid_argument("Exponent outside the checked order range, or workers outside 1–30");
-            if (order == 13 && near && first == 13) {
+            const bool split = order == 13 && near && first == 13;
+            if (split) {
                 if (const int status = run_fixed_count(order, 13, 13, 180, workers))
                     return status;
             }
             for (auto exponent = first; exponent <= last; ++exponent) {
-                if (const int status = run_window(exponent, workers, near, order, 13, squeeze, corner))
+                if (const int status = run_window(exponent, workers, near, order, 13, squeeze, corner, split ? 182 : 0))
                     return status;
             }
             return 0;
