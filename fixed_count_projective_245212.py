@@ -27,11 +27,14 @@ def projected(A,S,H,b,c,modulus,residues=None):
     return allowed
 
 
-def interval_sieve(A,S,H,b,c,first,last,*,max_width=2_000_000_000,exact_limit=256):
+DEFAULT_WIDTH = 2_000_000_000
+
+
+def interval_sieve(A,S,H,b,c,first,last,*,max_width=DEFAULT_WIDTH,exact_limit=256):
     """Intersect exact periodic residue masks in bounded-memory segments."""
     if last<first:
         return {'status':'proved','reason':'empty interval'}
-    if last-first+1>max_width:
+    if max_width is not None and last-first+1>max_width:
         return {'status':'unproved','reason':'interval work budget'}
     g=gcd(gcd(A,S),H)
     parameters=(A//g,S//g,H//g,b,c)
@@ -84,7 +87,7 @@ def interval_sieve(A,S,H,b,c,first,last,*,max_width=2_000_000_000,exact_limit=25
     return dict(info,status='proved',reason='residue projections and exact terminal test')
 
 
-def certify_projected(order,least,exponent,count,*,exact_limit=256):
+def certify_projected(order,least,exponent,count,*,exact_limit=256,max_width=DEFAULT_WIDTH):
     result=certify_first_order(order,least,exponent,count)
     if result['status']=='proved':
         return result
@@ -93,7 +96,8 @@ def certify_projected(order,least,exponent,count,*,exact_limit=256):
         if row['reason']!='unproved':
             continue
         certificate=interval_sieve(A,S,H,row['b'],row['c'],
-            row['refined_lower'],row['refined_upper'],exact_limit=exact_limit)
+            row['refined_lower'],row['refined_upper'],
+            exact_limit=exact_limit,max_width=max_width)
         row['projection']=certificate
         if certificate['status']=='proved':
             row['reason']=certificate['reason']

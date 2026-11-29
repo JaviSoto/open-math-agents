@@ -19,7 +19,7 @@ import sqlite3
 import subprocess
 
 from fixed_least_batch_245212 import coefficients
-from fixed_count_projective_245212 import certify_projected
+from fixed_count_projective_245212 import DEFAULT_WIDTH, certify_projected
 from thirteen_near_replay_245212 import windows
 
 
@@ -119,7 +119,10 @@ def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, worker
     if upper >= 2**20:
         # The exact rational interval often leaves a handful of integers
         # even when the coarse prime window would require a large sieve.
-        checked = certify_projected(order, least, exponent, count)
+        # Native bases are uint32. When their cutoff would overflow, let
+        # the bounded-memory Python sieve cover the wider integer interval.
+        width = None if upper >= 2**32-1 else DEFAULT_WIDTH
+        checked = certify_projected(order, least, exponent, count, max_width=width)
         if checked["status"] == "proved":
             print(f"Analytic {prefix} count={count} middle_through={upper} "
                   f"orientations={len(checked['rows'])} equalities=0", flush=True)
