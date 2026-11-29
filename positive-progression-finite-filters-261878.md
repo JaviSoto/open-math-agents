@@ -17,12 +17,13 @@ that test without changing the result for any admissible input:
   the published Shorey–Tijdeman prime-factor theorem as their input
   for steps greater than one.
 
-Both exact replays had zero equal rational fractional parts:
+All three exact replays had zero equal rational fractional parts:
 
-| Endpoint bound | Parameter triples | Retained blocks | Time, four workers |
-|---:|---:|---:|---:|
-| 160 | 203,166 | 561,264,179 | 28.43 s |
-| 256 | 831,176 | 5,466,895,860 | 284.61 s |
+| Endpoint bound | Parameter triples | Retained blocks | Workers | Time |
+|---:|---:|---:|---:|---:|
+| 160 | 203,166 | 561,264,179 | 4 | 28.43 s |
+| 256 | 831,176 | 5,466,895,860 | 4 | 284.61 s |
+| 320 | 1,624,038 | 16,299,973,253 | 12 | 286.46 s |
 
 An independent count from totients and the two length ranges gives
 the same totals. At 256 the original bounds would retain 17,250,449,205
@@ -30,14 +31,16 @@ blocks. At endpoint 32 the
 all-rational regression reproduced zero equalities with and without
 length filtering. First powers still use their exact common
 denominator; above power one every modular match is rechecked using
-exact rationals. The finite computation is outside the Lean kernel.
+exact rationals. All 78 modular matches at endpoint 320 failed that
+comparison. The finite computation is outside the Lean kernel.
 
 ```sh
-python3 positive_progression_finite_261878.py 256 --workers 4 \
+python3 positive_progression_finite_261878.py 320 --workers 12 \
   --length-prune --power-caps
 ```
 
-The [index-160](positive-progression-height160-261878.log) and
-[index-256](positive-progression-height256-261878.log) outputs include
+The [index-160](positive-progression-height160-261878.log),
+[index-256](positive-progression-height256-261878.log) and
+[index-320](positive-progression-height320-261878.log) outputs include
 the exact counts. The older enumeration remains the default. The
 unbounded conjecture for all powers is open.
