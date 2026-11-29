@@ -19,6 +19,7 @@ import sqlite3
 import subprocess
 
 from fixed_least_batch_245212 import coefficients
+from least53_first_order_245212 import certify_first_order
 from thirteen_near_replay_245212 import windows
 
 
@@ -75,6 +76,21 @@ def partial_inputs(order, least, exponent, floor, low, high, chunk):
         raise ValueError(f"Unexpected prime {row[0]} above the full interval {low}..{high}")
 
 
+def fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers):
+    prefix = f"order={order} least={least} a={exponent}"
+    _, _, upper = geometry(order, least, exponent, count)
+    if upper >= 2**27:
+        # The exact rational interval often leaves a handful of integers
+        # even when the coarse prime window would require a large sieve.
+        checked = certify_first_order(order, least, exponent, count)
+        if checked["status"] == "proved":
+            print(f"Analytic {prefix} count={count} middle_through={upper} "
+                  f"orientations={len(checked['rows'])} equalities=0", flush=True)
+            return False
+    args = ["--fixed-count", order, least, exponent, count, workers]
+    return obtain(db, binary, binary_hash, args, b"", f"{prefix} count={count} ")
+
+
 def replay(db, binary, order, least, exponent, floor, workers, chunk):
     first_product, low, high = geometry(order, least, exponent, floor)
     with binary.open("rb") as executable:
@@ -82,8 +98,7 @@ def replay(db, binary, order, least, exponent, floor, workers, chunk):
     prefix = f"order={order} least={least} a={exponent}"
     checked = reused = 0
     for count in range(first_product, floor):
-        args = ["--fixed-count", order, least, exponent, count, workers]
-        reused += obtain(db, binary, binary_hash, args, b"", f"{prefix} count={count} ")
+        reused += fixed_receipt(db, binary, binary_hash, order, least, exponent, count, workers)
         checked += 1
     if low > high:
         # An empty prime interval has no legal partial request. Let the full

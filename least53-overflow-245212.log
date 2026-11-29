@@ -1,0 +1,76 @@
+overflow counts 2757 2766 coefficient gcd 729
+count 2757 upper 43477141085
+  native veto 2 918 4
+  native veto 918 2 4
+count 2758 upper 21746455159
+  native veto 1 1378 4
+  native veto 1378 1 4
+  native survivor 6 393 9319909354 21746455159 primitive veto None height contradiction q>p
+  native survivor 393 6 10845630555 21746455159 primitive veto None window 10845630559..10845630561 [ 19, 2, 3 ]
+  native veto 13 196 2
+  native veto 196 13 2
+count 2759 upper 14502893294
+  native veto 30 88 4
+  native veto 88 30 4
+count 2760 upper 10881112382
+  native veto 1 1379 4
+  native veto 1379 1 4
+  native veto 2 919 16
+  native veto 919 2 16
+  native veto 3 689 4
+  native veto 689 3 4
+  native veto 4 551 8
+  native veto 551 4 8
+  native veto 5 459 4
+  native veto 459 5 4
+  native veto 7 344 8
+  native veto 344 7 8
+  native veto 9 275 4
+  native veto 275 9 4
+  native veto 11 229 4
+  native veto 229 11 4
+  native survivor 14 183 5077852445 10881112382 primitive veto None height contradiction q>p
+  native survivor 183 14 5410987950 10881112382 primitive veto None window 5410987954..5410987956 [ 2, 5, 2 ]
+  native veto 19 137 4
+  native veto 137 19 4
+  native survivor 22 119 5204010269 10881112382 primitive veto 9 height contradiction q>p
+  native survivor 119 22 5395218222 10881112382 primitive veto 9 window 5395218228..5395218230 [ 2, 1021, 2 ]
+  native veto 23 114 16
+  native veto 114 23 16
+  native veto 29 91 4
+  native veto 91 29 4
+  native veto 39 68 8
+  native veto 68 39 8
+  native veto 45 59 4
+  native veto 59 45 4
+count 2761 upper 8708043841
+  native veto 10 250 4
+  native veto 250 10 4
+count 2762 upper 7259331483
+  native veto 1 1380 2
+  native veto 1380 1 2
+count 2763 upper 6224536943
+  native veto 2 920 5
+  native veto 920 2 5
+  native survivor 8 306 2766460863 6224536943 primitive veto None height contradiction q>p
+  native survivor 306 8 3102130789 6224536943 primitive veto None window 3102130790..3102130792 [ 2, 3, 2 ]
+count 2764 upper 5448441039
+  native veto 1 1381 2
+  native veto 1381 1 2
+  native veto 3 690 8
+  native veto 690 3 8
+count 2765 upper 4844810892
+  native veto 4 552 2
+  native veto 552 4 2
+  native veto 6 394 4
+  native veto 394 6 4
+  native veto 34 78 4
+  native veto 78 34 4
+count 2766 upper 4361906774
+  native survivor 1 1382 1090476694 4361906774 primitive veto None height contradiction q>p
+  native survivor 1382 1 2179376414 4361906774 primitive veto None window 2179376414..2179376416 [ 2, 3, 2 ]
+  native veto 2 921 4
+  native veto 921 2 4
+  native veto 5 460 2
+  native veto 460 5 2
+54 ordered pairs vetoed by the native moduli; 10 remaining ordered pairs excluded by height or compositeness.
