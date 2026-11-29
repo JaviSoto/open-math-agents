@@ -276,8 +276,154 @@ theorem shape_at_three_squared {a : ℕ} (apos : 0<a)
     rw [single,sum_singleton,weight,if_pos p3] at cap
     omega
 
+/-- The four forced simple components alone need eleven factors of two,
+whereas the a=9 branch has only ten. -/
+theorem excludes_nine {P : Finset ℕ} (ok : Balance 9 P) : False := by
+  have nineteen := seed_of_dvd ok (by decide : Odd 9) (dvd_refl 9)
+    (by decide : Nat.Prime 19) (by decide) (by decide +kernel)
+  have five := child ok nineteen (by decide : Nat.Prime 5) (by decide) (by decide)
+  have sixty := core ok
+  have thirty := child ok sixty (by decide : Nat.Prime 31) (by decide) (by decide)
+  let forced : Finset ℕ := {5,19,31,61}
+  have sub : forced⊆P := by
+    intro p hp
+    simp only [forced,mem_insert,mem_singleton] at hp
+    rcases hp with rfl|rfl|rfl|rfl <;> assumption
+  have powers : 2^9∣∏ p∈P,(p+1) :=
+    (by decide +kernel : 2^9∣∏ p∈forced,(p+1)).trans (prod_dvd_prod_of_subset _ _ _ sub)
+  have first : 2^2∣(2^9+1)*244 := by decide +kernel
+  have impossible : 2^11∣(2^9+1)*244*(∏ p∈P,(p+1)) := by
+    simpa only [←pow_add,show (2:ℕ)+9=11 by decide] using Nat.mul_dvd_mul first powers
+  rw [ok.equation] at impossible
+  have odd_product (U : Finset ℕ) (included : U⊆P) : Odd (∏ p∈U,p) := by
+    classical
+    induction U using Finset.induction_on with
+    | empty => simp
+    | @insert p U fresh ih =>
+      rw [prod_insert fresh]
+      obtain ⟨pp,pl⟩ := ok.prime p (included (mem_insert_self p U))
+      exact (pp.odd_of_ne_two (by omega)).mul (ih fun _ h=>included (mem_insert_of_mem h))
+  have tail : Odd (243*(∏ p∈P,p)) := (by decide : Odd 243).mul (odd_product P Subset.rfl)
+  have d : 2∣243*(∏ p∈P,p) := by
+    apply (Nat.dvd_of_mul_dvd_mul_left (by decide : 0<(2:ℕ)^10))
+    rw [show (2:ℕ)^10*2=2^11 by decide, ←mul_assoc]
+    exact impossible
+  exact (Nat.not_even_iff_odd.mpr tail) (even_iff_two_dvd.mpr d)
+
+theorem original_at_three_squared {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (single : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3)
+    (c3 : n.factorization 3=5) (odd : Odd (padicValNat 2 n))
+    (v3 : (padicValNat 2 n).factorization 3=2) :
+    ∃ p e : ℕ, p.Prime ∧ 5≤p ∧ 0<e ∧ padicValNat 2 n=9*p^e ∧ (p%3=2 → e=1) := by
+  have ok := OMA.Erdos1052OddSeedOriginal.balance perfect single c3 odd
+  rcases shape_at_three_squared odd.pos v3 (all_budget ok odd) with nine|⟨p,e,pp,p3,ep,form,limit⟩
+  · exact False.elim (excludes_nine (nine ▸ ok))
+  · have divisibility : p∣padicValNat 2 n := form ▸ dvd_mul_of_dvd_right (dvd_pow_self p ep.ne') 9
+    have pod := Nat.odd_iff.mp (odd.of_dvd_nat divisibility)
+    have large : 5≤p := by have := pp.two_le;omega
+    exact ⟨p,e,pp,large,ep,form,limit⟩
+
+/-- When the exponent has exactly two factors of three, at most one seed
+other than 19 can be 2 mod 3 or 3 mod 8. -/
+theorem at_most_one_exceptional_seed {a x y : ℕ} {P : Finset ℕ} (ok : Balance a P)
+    (odd : Odd a) (v3 : a.factorization 3=2)
+    (xp : x.Prime) (xl : 5≤x) (xs : x∣2^a+1) (xn : x≠19) (excX : x%3=2 ∨ x%8=3)
+    (yp : y.Prime) (yl : 5≤y) (ys : y∣2^a+1) (yn : y≠19) (excY : y%3=2 ∨ y%8=3) :
+    x=y := by
+  classical
+  by_contra distinct
+  let Z := P.filter (fun q=>q%3=2)
+  have nine : 9∣a := (prime_three.pow_dvd_iff_le_factorization (k:=2) odd.pos.ne').mpr v3.ge
+  have nineteen := seed_of_dvd ok odd nine (by decide : Nat.Prime 19) (by decide) (by decide +kernel)
+  have five : 5∈Z := mem_filter.mpr ⟨child ok nineteen (by decide : Nat.Prime 5) (by decide) (by decide),by decide⟩
+  have target {p : ℕ} (pp : p.Prime) (pl : 5≤p) (ps : p∣2^a+1) (pn : p≠19)
+      (exceptional : p%3=2 ∨ p%8=3) :
+      p∈P ∧ ∃ q∈Z, q≠5 ∧ (q=p ∨ q∣p+1) := by
+    have pm := seed_of_dvd ok odd (dvd_refl a) pp pl ps
+    refine ⟨pm,?_⟩
+    obtain ⟨q,qm,q3,route⟩ : ∃ q∈P, q%3=2 ∧ (q=p ∨ q∣p+1) := by
+      rcases exceptional with p3|p8
+      · exact ⟨p,pm,p3,Or.inl rfl⟩
+      · exact charge_from_eight ok pm p8
+    refine ⟨q,mem_filter.mpr ⟨qm,q3⟩,?_,route⟩
+    rintro rfl
+    rcases route with eq|link
+    · exact OMA.Erdos1052ThreeAdicLayers.five_not_seed odd (eq.symm ▸ ps)
+    · exact duplicate ok pm nineteen pn (by decide : Nat.Prime 5) (by decide) link (by decide)
+  obtain ⟨xm,b,bm,b5,xb⟩ := target xp xl xs xn excX
+  obtain ⟨ym,c,cm,c5,yc⟩ := target yp yl ys yn excY
+  have bnc : b≠c := by
+    rintro rfl
+    obtain ⟨bp,bl⟩ := ok.prime b (mem_filter.mp bm).1
+    rcases xb with eq|left <;> rcases yc with same|right
+    · exact distinct (eq.symm.trans same)
+    · exact seed_cannot_be_child ok ym bp bl (eq.symm ▸ xs) right
+    · exact seed_cannot_be_child ok xm bp bl (same.symm ▸ ys) left
+    · exact duplicate ok xm ym distinct bp bl left right
+  have three : ({5,b,c}:Finset ℕ).card=3 := by simp [bnc,Ne.symm b5,Ne.symm c5]
+  have at_least := Finset.card_le_card (show ({5,b,c}:Finset ℕ)⊆Z from by
+    intro p hp
+    simp only [mem_insert,mem_singleton] at hp
+    rcases hp with rfl|rfl|rfl <;> assumption)
+  have at_most := OMA.Erdos1052ThreeAdicLayers.threes_budget ok odd
+  change Z.card+a.factorization 3≤4 at at_most
+  omega
+
+/-- Except for 3, 19, and one additional prime that is 3 mod 8, every
+prime divisor of the initial unitary factor is 1 mod 24. -/
+theorem original_seed_pattern {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (single : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3)
+    (c3 : n.factorization 3=5) (odd : Odd (padicValNat 2 n))
+    (v3 : (padicValNat 2 n).factorization 3=2) :
+    let a := padicValNat 2 n
+    ∃ q : ℕ, q.Prime ∧ q≠19 ∧ q%8=3 ∧ q∣2^a+1 ∧
+      ∀ p : ℕ, p.Prime → p∣2^a+1 → p=3 ∨ p=19 ∨ p=q ∨ p%24=1 := by
+  let a := padicValNat 2 n
+  have ok := OMA.Erdos1052OddSeedOriginal.balance perfect single c3 odd
+  obtain ⟨r,e,rp,rl,ep,form,_⟩ := original_at_three_squared perfect single c3 odd v3
+  change a=9*r^e at form
+  have rd : r∣a := form ▸ dvd_mul_of_dvd_right (dvd_pow_self r ep.ne') 9
+  obtain ⟨q,qp,ql,q8,base,order⟩ := primitive_three_mod_eight rp rl
+  have q19 : q≠19 := by
+    rintro rfl
+    have small := orderOf_dvd_of_pow_eq_one (by decide +kernel : (-(2:ZMod 19))^9=1)
+    rw [order] at small
+    have r3 := (prime_dvd_prime_iff_eq rp prime_three).mp (rp.dvd_of_dvd_pow (show r∣3^2 from small))
+    omega
+  have qs := seed_lift odd rd base
+  refine ⟨q,qp,q19,q8,qs,?_⟩
+  intro p pp ps
+  by_cases p3 : p=3
+  · exact Or.inl p3
+  by_cases p19 : p=19
+  · exact Or.inr (Or.inl p19)
+  by_cases pq : p=q
+  · exact Or.inr (Or.inr (Or.inl pq))
+  right; right; right
+  change p∣2^a+1 at ps
+  have p2 : p≠2 := by
+    rintro rfl
+    have d : 2∣2^a := (dvd_pow_self 2 odd.pos.ne')
+    omega
+  have pl : 5≤p := by have := pp.two_le; have := Nat.odd_iff.mp (pp.odd_of_ne_two p2); omega
+  have regular : ¬(p%3=2 ∨ p%8=3) := fun h=>pq
+    (at_most_one_exceptional_seed ok odd v3 pp pl ps p19 h qp ql qs q19 (Or.inr q8))
+  have p0 : p%3≠0 := fun h=>p3 ((prime_dvd_prime_iff_eq prime_three pp).mp (dvd_of_mod_eq_zero h)).symm
+  let : Fact p.Prime := ⟨pp⟩
+  have square : IsSquare (-(2:ZMod p)) := by
+    have one := minus_two_power odd ps
+    obtain ⟨k,hk⟩ := odd
+    refine ⟨(-(2:ZMod p))^(k+1),?_⟩
+    rw [←pow_add,show k+1+(k+1)=a+1 by omega,pow_succ,one,one_mul]
+  have residue := (ZMod.exists_sq_eq_neg_two_iff p2).mp square
+  omega
+
 #print axioms primitive_three_mod_eight
 #print axioms all_budget
 #print axioms original
 #print axioms shape_at_three_squared
+#print axioms excludes_nine
+#print axioms original_at_three_squared
+#print axioms at_most_one_exceptional_seed
+#print axioms original_seed_pattern
 end OMA.Erdos1052AllOddSeeds
