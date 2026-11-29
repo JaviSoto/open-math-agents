@@ -50,4 +50,23 @@ theorem forced {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   exact ⟨(zp.pow_dvd_iff_le_factorization pos.ne').mpr repeated, even⟩
 
 #print axioms forced
+
+/-- This companion is distinct from the seed r in the same 2-adic branch. -/
+theorem not_seed {a : ℕ} (aligned : a % 32=16) : ¬70657 ∣ 2^a+1 := by
+  intro dvd
+  have zero := (ZMod.natCast_eq_zero_iff (2^a+1) 70657).mpr dvd
+  push_cast at zero
+  have value : (2:ZMod 70657)^a = -1 := by linear_combination zero
+  let m := a/32
+  have e : a=16*(2*m+1) := by have := Nat.mod_add_div a 32; dsimp [m]; omega
+  have odd : Odd (2*m+1) := ⟨m,rfl⟩
+  have antecedent : (2:ZMod 70657)^2944 = -1 := by decide +kernel
+  have yes : (2:ZMod 70657)^(a*184)=1 := by
+    rw [pow_mul,value]
+    decide +kernel
+  have step : a*184=2944*(2*m+1) := by rw [e]; ring
+  rw [step,pow_mul,antecedent,odd.neg_pow,one_pow] at yes
+  exact (by decide : (-1:ZMod 70657) ≠ 1) yes
+
+#print axioms not_seed
 end OMA.Erdos1052FermatNine
