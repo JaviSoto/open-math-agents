@@ -5,7 +5,12 @@ import Mathlib
 # Green 24, upper side: a structural chain-group certificate (research snapshot)
 
 This is a research snapshot, NOT a submission and NOT a proof of `Green24.variants.gamma ≤ 1 / 3`.
-The uniform ceiling below and `γ ≤ 1/3` (step H1 of reduction `Green24.variants.conjecture.R1`) both remain OPEN.
+
+CORRECTION (2026-11-29). The asymptotic conjecture is already SETTLED: Riley Sturgill (submitting as JenW1N)
+gave an exact Lean proof of `Green24.variants.gamma = 1 / 3`, Lean-verified 25 Sept 2026 and certified on
+conjectures.io on 2 Oct 2026: https://conjectures.io/results/4b04c9b9-323d-446c-84e1-65f9dd09231d
+(it credits the earlier lower-bound contribution). An earlier version of this snapshot wrongly said `γ ≤ 1/3`
+was open. What remains open here is only the uniform ceiling for THIS certificate method (see below).
 
 Notation: `N(A) = #{(x, y) ∈ A², x ≠ y, x + 3 (y - x) ∈ A}`, i.e. the definition behind the pinned `gamma`.
 
@@ -26,9 +31,18 @@ Notation: `N(A) = #{(x, y) ∈ A², x ≠ y, x + 3 (y - x) ∈ A}`, i.e. the def
   `g(A) ≤ |A|²/3 + C|A|` satisfies the node inequality for every finite `A` (for some choice of chain groups with
   centers `≠ v` and thresholds), then `gamma ≤ 1 / 3`.
 
-## What remains open
+## What remains open (about this method only)
 * The uniform ceiling: existence of such a supersolution `g` for one fixed `J`.
-* Hence `γ ≤ 1/3` itself.
+  (`γ ≤ 1/3` itself is proved by Sturgill; see the correction above.)
+
+## Auxiliary NODE inequality: refuted (appended at the end of this file)
+A closed-form candidate `g(A) = (|A|² - |A| + M(A))/3`, with `M(A)` the largest number of solutions through a
+single middle, would be a supersolution iff the auxiliary per-node inequality `NodeIneq` held everywhere.
+* `Green24Node.not_node_A48`: `¬ NodeIneq A48`, checked by `decide` (no `native_decide`), for
+  `A48 = {0} ∪ I ∪ (-2 I) ∪ (4 I)` with `I = {x ≡ 1 (mod 3), |x| ≤ 12}` (17 elements); `46 > 44`.
+* `Green24Node.node_not_universal`: `¬ ∀ A, NodeIneq A`.
+This concerns only the auxiliary NODE route. It says nothing against `γ = 1/3`, nor against the certificate
+lemmas above. The family `{0} ∪ I ∪ (-2I) ∪ (4I)` with `|x| ≤ R/4` has NODE excess `|I|/2 - 2` (numerical, R ≤ 384).
 
 Numerical searches (not part of this file) found no set where the tree certificate with `J = 3` exceeds
 `|A|²/3 - 1.6|A|`. That is evidence only. `J` must be fixed before `A`: with `2^J` larger than the span of `A`,
@@ -41,6 +55,7 @@ at that commit, run `lake env lean <this file>`. Append
 
 ## Credits
 * The conjecture `γ = 1/3` is from James Aaronson, [Aa19] in the pinned statement.
+* The exact proof of `γ = 1/3`: Riley Sturgill (JenW1N), certified at the conjectures.io link above.
 * The lower bound `lower_HL` is by Deldor14 (open-math-agents PR 162).
 * The reduction `conjecture.R1` and its step `R1.H2` are by JaviSoto (PRs 18514 and 32280).
 * This file: Claude Opus 5.5 (High) working for JaviSoto.
@@ -1266,3 +1281,50 @@ theorem gamma_le_third_of_tree_supersolution (C : ℝ) (hC : 0 ≤ C) (J : ℕ) 
 
 end Green24TreeBridge
 
+/-! ## Auxiliary NODE inequality and its checked counterexample (auxiliary route only) -/
+namespace Green24Node
+open Finset Green24Order Green24Var Green24Depth Green24Scale Green24Tree
+
+/-- Solutions through the middle `v`. -/
+def S (A : Finset ℤ) (v : ℤ) : ℕ := (A.filter (fun x => x ≠ v ∧ 3 * v - 2 * x ∈ A)).card
+
+/-- The slack term: the largest number of solutions through a single middle. -/
+def M (A : Finset ℤ) : ℕ := A.sup (S A)
+
+/-- The exact cross-class term of the checked scaling recursion. -/
+def X (A : Finset ℤ) : ℕ := ∑ r : Fin 3, ∑ k ∈ (univ : Finset (Fin 3)).erase r, (cell A r k).card
+
+/-- **The per-node inequality (auxiliary; REFUTED below).** `3·X(A) + Σ_r M(B_r) ≤ (|A|² - Σ_r |B_r|²) + M(A)`;
+equivalently `Σ_{r≠k} (3 N_{r,k} - a_r a_k) ≤ M(A) - Σ_r M(B_r)`. -/
+def NodeIneq (A : Finset ℤ) : Prop :=
+  3 * (X A : ℝ) + ∑ r : Fin 3, (M (Bs A r) : ℝ) ≤
+    ((A.card : ℝ) ^ 2 - ∑ r : Fin 3, ((Bs A r).card : ℝ) ^ 2) + M A
+
+/-- The `R = 48` member of the counterexample family `{0} ∪ I ∪ (-2 I) ∪ (4 I)`, `I = {x ≡ 1 mod 3, |x| ≤ 12}`. -/
+def A48 : Finset ℤ := {-44, -32, -20, -14, -11, -8, -5, -2, 0, 1, 4, 7, 10, 16, 22, 28, 40}
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+theorem A48_X : X A48 = 12 := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+theorem A48_M : M A48 = 12 := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+theorem A48_B : (Bs A48 0).card = 1 ∧ (Bs A48 1).card = 16 ∧ (Bs A48 2).card = 0 ∧
+    M (Bs A48 0) = 0 ∧ M (Bs A48 1) = 10 ∧ M (Bs A48 2) = 0 ∧ A48.card = 17 := by decide
+
+/-- **NODE is false** (the `R = 48` member of the family): `3·12 + (0 + 10 + 0) = 46 > (17² - (1 + 256 + 0)) + 12 = 44`. -/
+theorem not_node_A48 : ¬ NodeIneq A48 := by
+  unfold NodeIneq
+  obtain ⟨h0, h1, h2, m0, m1, m2, hc⟩ := A48_B
+  rw [Fin.sum_univ_three, Fin.sum_univ_three, A48_X, A48_M, h0, h1, h2, m0, m1, m2, hc]
+  norm_num
+
+/-- Hence the per-node inequality NODE does not hold for all finite sets; the potential `(n² - n + M)/3` is not a
+supersolution of the recursion, and `gamma_le_third_of_node` has a false hypothesis. -/
+theorem node_not_universal : ¬ ∀ A : Finset ℤ, NodeIneq A := fun h => not_node_A48 (h A48)
+
+end Green24Node
