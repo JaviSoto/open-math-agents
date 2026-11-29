@@ -20,3 +20,11 @@ The endpoints are inclusive. The tool accepts `1 ≤ LENGTH ≤ 1000` and `LENGT
 Direct enumeration of exact binomial coefficients matched the program on six small intervals, including the first 3-term witness at 2,480. A second check found the known 17-term witness 20,021,368,432,952,099 in its 17-endpoint neighborhood.
 
 An eight-process run then covered every endpoint from **20,021,367,930,952,099 through 20,021,368,934,952,098** for length 18. The 1,004,000,000 endpoints took 221 seconds on a 30-core Mac Studio while other proofs were running. About 94.4% of endpoints were skipped; none reached the small-prime test. This excludes only the specified interval.
+
+## Prime-power cutoff and a faster check
+
+If \(p^e\) divides a positive term \(m\), the first \(e\) carry positions in \(m+m\) are zero. Dividing \(m\) by \(p^e\) drops those positions and changes no carries. If at least \(e\) carries remain, then \(p^{2e}\le 2m\): otherwise only the \(e-1\) positions from \(e+1\) to \(2e-1\) can carry. For any valid window containing \(m\) and any prime \(p>2L\), this is a necessary bound on **each prime power** dividing \(m\), not just on the largest prime. The [Lean proof](Erdos396CarryPower.lean) checks the digit shift and the cutoff against the original binomial coefficient. To replay it, put it beside `Erdos396SkipWindows.lean` and compile the two files in that order with the pinned Formal Conjectures Lean environment.
+
+The search rejects a term as soon as one prime factor fails. It tests the larger part of each split first and calculates the carry count only for prime factors that are present. In alternating runs over the same ten million endpoints, the previous executable averaged 11.39 seconds and the revised one 10.77 seconds (about 5% less time). All counters agreed. The revised search also matched exact binomial coefficients on six small ranges and recovered the known length-17 witness.
+
+Four workers checked the next **100,000,000** endpoints, from **20,021,368,934,952,099 through 20,021,369,034,952,098**. None passed the large-prime tests for length 18. This extends the contiguous tested interval; it does not exclude a length-18 witness elsewhere or resolve the unbounded problem.

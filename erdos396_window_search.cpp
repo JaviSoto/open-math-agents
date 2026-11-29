@@ -108,19 +108,6 @@ Integer factor(Integer n) {
     throw std::runtime_error("Could not factor a required composite");
 }
 
-void split(Integer n, std::vector<Integer>& factors) {
-    if (n == 1) {
-        return;
-    }
-    if (prime(n)) {
-        factors.push_back(n);
-        return;
-    }
-    const Integer divisor = factor(n);
-    split(divisor, factors);
-    split(n / divisor, factors);
-}
-
 unsigned carryCount(Integer n, Integer p) {
     unsigned carry = 0, count = 0;
     while (n != 0) {
@@ -131,8 +118,40 @@ unsigned carryCount(Integer n, Integer p) {
     return count;
 }
 
-bool isolated(Integer term, Integer cutoff, std::vector<Integer>& factors) {
-    factors.clear();
+bool enoughLargePrimeCarries(Integer term, Integer prime, unsigned exponent) {
+    Integer power = 1;
+    for (unsigned i = 0; i < exponent; ++i) {
+        power *= prime;
+    }
+    // The first exponent digits are zero. If they use more than half the
+    // available positions, the remaining digits cannot supply enough carries.
+    return Wide(power) * power <= Wide(2) * term
+        && exponent <= carryCount(term / power, prime);
+}
+
+bool checkResidual(Integer term, Integer residual, Integer cutoff) {
+    if (residual == 1) {
+        return true;
+    }
+    if (prime(residual)) {
+        if (residual <= cutoff) {
+            return true;
+        }
+        unsigned exponent = 0;
+        for (Integer cofactor = term; cofactor % residual == 0; cofactor /= residual) {
+            ++exponent;
+        }
+        return enoughLargePrimeCarries(term, residual, exponent);
+    }
+    const Integer divisor = factor(residual);
+    const Integer cofactor = residual / divisor;
+    // A large prime is more likely to rule the term out. Test it before
+    // finishing the factorization of the other part.
+    return checkResidual(term, std::max(divisor, cofactor), cutoff)
+        && checkResidual(term, std::min(divisor, cofactor), cutoff);
+}
+
+bool isolated(Integer term, Integer cutoff) {
     Integer residual = term;
     for (Integer p : smallPrimes) {
         unsigned exponent = 0;
@@ -140,23 +159,14 @@ bool isolated(Integer term, Integer cutoff, std::vector<Integer>& factors) {
             residual /= p;
             ++exponent;
         }
-        if (p > cutoff && exponent > carryCount(term, p)) {
+        if (p > cutoff && exponent != 0 && !enoughLargePrimeCarries(term, p, exponent)) {
             return false;
         }
         if (residual == 1) {
             return true;
         }
     }
-    split(residual, factors);
-    std::sort(factors.begin(), factors.end());
-    for (auto it = factors.begin(); it != factors.end();) {
-        auto end = std::find_if(it, factors.end(), [p = *it](Integer q) { return p != q; });
-        if (*it > cutoff && end - it > carryCount(term, *it)) {
-            return false;
-        }
-        it = end;
-    }
-    return true;
+    return checkResidual(term, residual, cutoff);
 }
 
 bool smallPrimeWindow(Integer end, Integer length, const std::vector<Integer>& primes) {
@@ -192,7 +202,7 @@ int main(int argc, char** argv) {
             throw std::invalid_argument("Require 1 ≤ LENGTH ≤ 1000 and LENGTH ≤ START ≤ END < 2^63");
         }
         const Integer cutoff = 2 * length;
-        std::vector<Integer> lowPrimes, factors;
+        std::vector<Integer> lowPrimes;
         for (Integer p = 2; p <= cutoff; ++p) {
             if (prime(p)) {
                 lowPrimes.push_back(p);
@@ -204,7 +214,7 @@ int main(int argc, char** argv) {
             Integer offset = 0;
             for (; offset < length; ++offset) {
                 ++factored;
-                if (!isolated(current - offset, cutoff, factors)) {
+                if (!isolated(current - offset, cutoff)) {
                     break;
                 }
             }
