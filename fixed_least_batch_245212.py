@@ -54,7 +54,7 @@ def sources(l, k, a, span, max_prime, *, cut_start=False):
             f'(by decide +kernel) (by decide) pp qp gt pq bp cp (by omega) '
             f'(by decide +kernel) {check}\n#print axioms original\n')
     extra_import = ''
-    if cut_start:
+    if cut_start and start > l+1:
         extra_import = 'import FixedLeastStart245212\n'
         body = body.replace('OMA.FixedLeastPair245212.certify', f'OMA.FixedLeastStart245212.certify (l:={l}) (a:={a}) (k:={k})')
         body = body.replace('cp (by omega)', 'cp (by decide +kernel)')
