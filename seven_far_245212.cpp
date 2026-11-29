@@ -783,7 +783,6 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
         return 0;
     }
     const Integer upper = 2 * mass * count / divisor_gap;
-    if (!upper.fits_uint_p()) throw std::overflow_error("Middle prime cutoff out of range");
     struct Lengths {
         unsigned middle;
         unsigned last;
@@ -796,8 +795,11 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
         // CofactorWindow245212.weighted: p E > (left-1)(A*count+S)/left.
         const Integer minimum = (left - 1) * (prefix.weighted * count + prefix.divisor_sum) /
             (left * divisor_gap) + 1;
-        if (minimum <= upper)
-            lengths.push_back({left, right, static_cast<unsigned>(minimum.get_ui()), std::move(filters)});
+        if (minimum <= upper) {
+            const auto first = minimum.fits_uint_p() ? static_cast<unsigned>(minimum.get_ui())
+                : std::numeric_limits<unsigned>::max();
+            lengths.push_back({left, right, first, std::move(filters)});
+        }
     };
     for (unsigned left = 2; left <= count / left; ++left) {
         if (count % left != 0) continue;
@@ -812,6 +814,10 @@ int run_fixed_count(unsigned order, unsigned least, unsigned exponent,
     }
     const auto earliest = std::min_element(lengths.begin(), lengths.end(),
         [](const Lengths& a, const Lengths& b) { return a.first_prime < b.first_prime; });
+    // A modularly impossible count needs no sieve, even if its theoretical
+    // endpoint would exceed the supported 32-bit prime range.
+    if (!lengths.empty() && !upper.fits_uint_p())
+        throw std::overflow_error("Middle prime cutoff out of range after modular screening");
     const auto primes = lengths.empty() ? std::vector<unsigned>{} :
         primes_between(std::max(least + 1, earliest->first_prime), upper.get_ui());
     std::atomic<std::size_t> next{0};
