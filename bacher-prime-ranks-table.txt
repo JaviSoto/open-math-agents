@@ -1,0 +1,22 @@
+example 683 rank 2 recurring 3 indices 32
+example 65323 rank 3 recurring 4 indices 574
+example 357787 rank 5 recurring 6 indices 16264
+example 442573 rank 2 recurring 3 indices 2838
+example 1540541 rank 3 recurring 4 indices 3350
+example 383799511 rank 4 recurring 5 indices 46
+example 1111218751 rank 10 recurring 10 indices 1105565626
+example 1178364349 rank 10 recurring 10 indices 1084321162
+rank 2 recurring 2 count 32513165 first 37
+rank 2 recurring 3 count 2 first 683
+rank 3 recurring 3 count 7552854 first 67
+rank 3 recurring 4 count 2 first 65323
+rank 4 recurring 4 count 1120889 first 1153
+rank 4 recurring 5 count 1 first 383799511
+rank 5 recurring 5 count 140795 first 757
+rank 5 recurring 6 count 1 first 357787
+rank 6 recurring 6 count 16469 first 224047
+rank 7 recurring 7 count 1897 first 46171
+rank 8 recurring 8 count 221 first 8109397
+rank 9 recurring 9 count 20 first 368672797
+rank 10 recurring 10 count 2 first 1111218751
+last 2147483647 missing 126 undecided 0
