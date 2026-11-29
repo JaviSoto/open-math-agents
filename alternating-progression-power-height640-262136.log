@@ -1,0 +1,5 @@
+Coverage: 639/639 powers; 0 previously stored
+N=640 parameters=39,634,147 blocks=1,476,365,897,447 equal residues=1,229 equal sums=0
+real 523.81
+user 6145.06
+sys 9.74
