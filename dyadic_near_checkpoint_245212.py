@@ -1,0 +1,125 @@
+"""Resume an exact A245212 low-side replay without rerunning checked chunks.
+
+Run with seven_far_245212.cpp built as a native executable:
+  python3 dyadic_near_checkpoint_245212.py ./rank-three-replay receipts.sqlite \
+    25 23 2 --count-floor 9 --workers 4
+
+Reuse the same receipt database after interruption. Each receipt is keyed by
+the executable, exact command and generated input. The driver independently
+checks all fixed products below the floor and requires the prime subranges
+to cover the full interval reported by the native verifier.
+"""
+
+import argparse
+from contextlib import closing
+from hashlib import file_digest, sha256
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+
+from fixed_least_batch_245212 import coefficients
+from thirteen_near_replay_245212 import windows
+
+
+def geometry(order, least, exponent, count_floor):
+    weight, sigma, half_mass = coefficients(least, order, exponent)
+    mass = 2*half_mass
+    gap = mass-weight
+    if gap <= 0:
+        raise ValueError("Expected a positive Euler gap at this prefix")
+    first_product = max(4, sigma//gap+1)
+    count = max(first_product, count_floor)
+    return first_product, max(least+1, mass//gap+1), 2*mass*count//(gap*count-sigma)
+
+
+def segments(low, high, largest):
+    first = low
+    while first <= high:
+        width = min(largest, max(128, (first-low)//8))
+        last = min(high, first+width-1)
+        yield first, last
+        first = last+1
+
+
+def obtain(db, binary, binary_hash, args, payload, expected):
+    signature = [binary_hash, args, sha256(payload).hexdigest()]
+    key = sha256(json.dumps(signature).encode()).hexdigest()
+    old = db.execute("SELECT output FROM replay_receipts WHERE digest=?", (key,)).fetchone()
+    if old is None:
+        report = subprocess.run([str(binary), *map(str, args)], input=payload,
+                                stdout=subprocess.PIPE, check=True).stdout.decode().strip()
+    else:
+        report = old[0]
+    if not report.startswith(expected) or not report.endswith(" equalities=0") or "\n" in report:
+        raise ValueError(f"Verifier did not certify {expected.strip()}: {report}")
+    if old is None:
+        with db:
+            db.execute("INSERT OR IGNORE INTO replay_receipts VALUES (?, ?)", (key, report))
+    print(("Reused " if old is not None else "") + report, flush=True)
+    return old is not None
+
+
+def partial_inputs(order, least, exponent, floor, low, high, chunk):
+    rows = iter(windows(exponent, corner=True, order=order, least=least, count_floor=floor))
+    row = next(rows, None)
+    for first, last in segments(low, high, chunk):
+        lines = []
+        while row is not None and row[0] <= last:
+            if row[0] < first:
+                raise ValueError(f"Unexpected prime {row[0]} before the chunk {first}..{last}")
+            lines.append(" ".join(map(str, row)) + "\n")
+            row = next(rows, None)
+        yield first, last, "".join(lines).encode()
+    if row is not None:
+        raise ValueError(f"Unexpected prime {row[0]} above the full interval {low}..{high}")
+
+
+def replay(db, binary, order, least, exponent, floor, workers, chunk):
+    first_product, low, high = geometry(order, least, exponent, floor)
+    with binary.open("rb") as executable:
+        binary_hash = file_digest(executable, "sha256").hexdigest()
+    prefix = f"order={order} least={least} a={exponent}"
+    checked = reused = 0
+    for count in range(first_product, floor):
+        args = ["--fixed-count", order, least, exponent, count, workers]
+        reused += obtain(db, binary, binary_hash, args, b"", f"{prefix} count={count} ")
+        checked += 1
+    if low > high:
+        # An empty prime interval has no legal partial request. Let the full
+        # command verify it, including its usual fixed-count validation.
+        command = [str(binary), "--dyadic-near", str(order), str(least), str(exponent), str(floor), str(workers)]
+        subprocess.run(command, input=b"", check=True)
+    else:
+        for first, last, payload in partial_inputs(order, least, exponent, floor, low, high, chunk):
+            args = ["--dyadic-near-range", order, least, exponent, floor, first, last, workers]
+            expected = f"partial {prefix} floor={floor} middle={first}..{last} full_near={low}..{high} below_floor=not_checked "
+            reused += obtain(db, binary, binary_hash, args, payload, expected)
+            checked += 1
+    print(f"Complete low side for {prefix}: {checked} receipts ({reused} reused), zero equalities")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("binary", type=Path)
+    cli.add_argument("state", type=Path)
+    cli.add_argument("order", type=int)
+    cli.add_argument("least", type=int)
+    cli.add_argument("exponent", type=int)
+    cli.add_argument("--count-floor", type=int, default=0)
+    cli.add_argument("--workers", type=int, default=1)
+    cli.add_argument("--max-chunk", type=int, default=1_000_000)
+    args = cli.parse_args()
+    if (not args.binary.is_file() or not args.state.parent.is_dir()
+        or not 1 <= args.order < 2**32-1 or not 1 <= args.exponent < 2**32-1
+        or not 17 <= args.least < 2**32-1 or not 0 <= args.count_floor < 2**32-1
+        or not 1 <= args.workers <= 30 or args.max_chunk < 1):
+        cli.error("Expected a verifier, a state path in an existing directory, valid unsigned bounds and 1–30 workers")
+    with closing(sqlite3.connect(args.state, timeout=60)) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS replay_receipts (digest TEXT PRIMARY KEY, output TEXT NOT NULL)")
+        replay(db, args.binary.resolve(), args.order, args.least, args.exponent,
+               args.count_floor, args.workers, args.max_chunk)
+
+
+if __name__ == "__main__":
+    main()

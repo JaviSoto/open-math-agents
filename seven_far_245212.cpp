@@ -15,17 +15,23 @@
 // seven-far --least-thirteen-near ORDER EXPONENT [WORKERS], reading bounds including corners
 // seven-far --dyadic-high ORDER LEAST FIRST_EXPONENT LAST_EXPONENT [WORKERS]
 // seven-far --dyadic-near ORDER LEAST EXPONENT COUNT_FLOOR [WORKERS], reading bounds including corners
+// seven-far --dyadic-near-range ORDER LEAST EXPONENT COUNT_FLOOR FIRST_MIDDLE LAST_MIDDLE [WORKERS]
+//   Reads the same verified rows, only for primes in that inclusive subinterval.
+//   Products below COUNT_FLOOR remain separate --fixed-count jobs.
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <bitset>
+#include <charconv>
 #include <cstdint>
 #include <iostream>
 #include <limits>
 #include <mutex>
 #include <numeric>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -61,6 +67,32 @@ std::vector<unsigned> primes_between(unsigned first, unsigned last) {
         if (!composite[value]) primes.push_back(value);
     }
     return primes;
+}
+
+struct PrimeRange { unsigned first, last; };
+
+// A narrow shard need not sieve the entire prefix below its first prime.
+std::vector<unsigned> primes_in_shard(PrimeRange range) {
+    unsigned root = 0;
+    while (std::uint64_t(root + 1)*(root + 1) <= range.last) ++root;
+    std::vector<bool> composite(std::size_t(range.last) - range.first + 1);
+    for (std::uint64_t p : primes_between(2, root)) {
+        const auto start = std::max(p*p, (range.first+p-1)/p*p);
+        for (auto i = start; i <= range.last; i += p) composite[i-range.first] = true;
+    }
+    std::vector<unsigned> primes;
+    for (std::size_t i = 0; i < composite.size(); ++i)
+        if (!composite[i]) primes.push_back(range.first+i);
+    return primes;
+}
+
+unsigned range_number(std::string_view word) {
+    unsigned value;
+    const auto end = word.data()+word.size();
+    const auto parsed = std::from_chars(word.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end)
+        throw std::invalid_argument("Expected unsigned decimal arguments for --dyadic-near-range");
+    return value;
 }
 
 struct Result {
@@ -723,7 +755,8 @@ HighResult scan_windows(const Moments& prefix, const std::vector<Window>& window
 }
 
 int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, unsigned least,
-               bool squeeze = false, bool corner = false, unsigned count_floor = 0) {
+               bool squeeze = false, bool corner = false, unsigned count_floor = 0,
+               std::optional<PrimeRange> range = std::nullopt) {
     const Moments prefix = fixed_prefix(order, least, exponent);
     const Integer mass = 2 * prefix.divisor_mass;
     const Integer gap = mass - prefix.weighted;
@@ -739,11 +772,13 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
     }
     if (!lo.fits_uint_p() || !hi.fits_uint_p())
         throw std::invalid_argument("The prime window does not have valid unsigned endpoints");
+    if (range && (range->first > range->last || range->first < lo || range->last > hi))
+        throw std::invalid_argument("Requested middle-prime range must lie within the full near window");
     const Integer pole = mass / gap;
     if (pole > least && pole.fits_uint_p() && mass % gap == 0 &&
         !primes_between(pole.get_ui(), pole.get_ui()).empty())
         throw std::invalid_argument("The middle-prime Euler pole must be handled separately");
-    const auto primes = primes_between(lo.get_ui(), hi.get_ui());
+    const auto primes = range ? primes_in_shard(*range) : primes_between(lo.get_ui(), hi.get_ui());
     std::vector<Window> windows;
     Integer anchor, scale, origin;
     if (squeeze) {
@@ -763,6 +798,7 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
                 throw std::invalid_argument("Missing, out-of-order, or invalid verified prime bounds");
             if (corner && !(std::cin >> row.corner_b >> row.corner_c))
                 throw std::invalid_argument("Missing verified corner bounds");
+            if (range) row.min_count = std::max<std::uint64_t>(count_floor, row.min_count);
             windows.push_back(row);
         } else {
             const Integer delta = prefix.weighted * p - mass * (p - 1);
@@ -779,8 +815,13 @@ int run_window(unsigned exponent, unsigned workers, bool near, unsigned order, u
     if (least >= 17)
         for (auto& window : windows) set_discrete_corner(prefix, order, exponent, window);
     const HighResult total = scan_windows(prefix, windows, workers, order == 12 && least == 13 ? exponent : 0);
-    std::cout << "a=" << exponent << (near ? " near=" : " high=") << lo << ".." << hi
-              << " primes=" << primes.size() << " first_exponents=" << total.first_exponents
+    if (range)
+        std::cout << "partial order=" << order << " least=" << least << " a=" << exponent
+                  << " floor=" << count_floor << " middle=" << range->first << ".." << range->last
+                  << " full_near=" << lo << ".." << hi << " below_floor=not_checked";
+    else
+        std::cout << "a=" << exponent << (near ? " near=" : " high=") << lo << ".." << hi;
+    std::cout << " primes=" << primes.size() << " first_exponents=" << total.first_exponents
               << " exponent_tests=" << total.exponent_tests << " base_tests=" << total.base_tests
               << " divisor_candidates=" << total.divisor_candidates << " equalities=" << total.hits << std::endl;
     return total.hits ? 1 : 0;
@@ -896,15 +937,17 @@ int main(int argc, char** argv) {
                 throw std::invalid_argument("Require positive order/exponent, odd prime, count ≥4 and 1–30 workers");
             return run_fixed_count(order, least, exponent, count, workers);
         }
-        if (mode == "--dyadic-high" || mode == "--dyadic-near") {
-            if (argc < 6 || argc > 7)
+        const bool partial = mode == "--dyadic-near-range";
+        if (mode == "--dyadic-high" || mode == "--dyadic-near" || partial) {
+            if (partial && (argc < 8 || argc > 9))
+                throw std::invalid_argument("Expected --dyadic-near-range ORDER LEAST EXPONENT FLOOR FIRST_MIDDLE LAST_MIDDLE [WORKERS]");
+            if (!partial && (argc < 6 || argc > 7))
                 throw std::invalid_argument("Expected order, least odd prime, exponent and endpoint or count floor");
-            const bool near = mode == "--dyadic-near";
-            const auto order = std::stoul(argv[2]);
-            const auto least = std::stoul(argv[3]);
-            const auto first = std::stoul(argv[4]);
-            const auto bound = std::stoul(argv[5]);
-            const auto workers = argc == 7 ? std::stoul(argv[6]) : 1;
+            const bool near = mode != "--dyadic-high";
+            const auto parse = [&](int i) { return partial ? range_number(argv[i]) : std::stoul(argv[i]); };
+            const auto order = parse(2), least = parse(3), first = parse(4), bound = parse(5);
+            const int worker_arg = partial ? 8 : 6;
+            const auto workers = argc > worker_arg ? parse(worker_arg) : 1;
             const auto limit = std::numeric_limits<unsigned>::max();
             if (order < 1 || order >= limit || least < 13 || least >= limit ||
                 first < 1 || first >= limit || bound >= limit || (!near && bound < first) ||
@@ -912,6 +955,10 @@ int main(int argc, char** argv) {
                 throw std::invalid_argument("Invalid dyadic order, least prime, exponent range, or worker count");
             if (primes_between(least, least).empty())
                 throw std::invalid_argument("The least odd base must be prime");
+            if (partial) {
+                const PrimeRange range{range_number(argv[6]),range_number(argv[7])};
+                return run_window(first, workers, true, order, least, false, true, bound, range);
+            }
             if (near) {
                 const auto prefix = fixed_prefix(order, least, first);
                 const Integer gap = 2 * prefix.divisor_mass - prefix.weighted;
